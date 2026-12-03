@@ -1,5 +1,5 @@
-// 基础 TypeScript 配置：实际主要服务于渲染进程（React），并被 tsconfig.web.json 继承；
-// IDE 默认也读取这个文件做代码提示。检查主进程请用 tsconfig.node.json。
+// 渲染进程（React 页面）的 TypeScript 配置，也是 IDE 默认读取的配置。
+// 主进程 / preload / electron.vite.config.ts 的独立检查配置见 tsconfig.node.json。
 {
   "compilerOptions": {
     // 编译目标语法级别
@@ -14,7 +14,8 @@
     "resolveJsonModule": true,
     // 每个文件必须能独立编译（Vite/esbuild 逐文件转译的前提）
     "isolatedModules": true,
-    // 只做类型检查，不输出文件（产物由 vite 生成）
+    // 只做类型检查（npm run typecheck），不输出文件；
+    // 若开启 emit 只会把裸 JS 写回源码目录污染仓库，故关闭
     "noEmit": true,
     // React 17+ 的 JSX 自动运行时：写 JSX 不需要手动 import React
     "jsx": "react-jsx",
@@ -30,6 +31,6 @@
       "@renderer/*": ["src/renderer/src/*"]
     }
   },
-  // 包含渲染进程源码，以及 preload 暴露的 window.api 类型声明
+  // 包含渲染进程源码，以及 preload 暴露的 window.api 类型声明。
   "include": ["src/renderer/src", "src/preload/index.d.ts"]
 }

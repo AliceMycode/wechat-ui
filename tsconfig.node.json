@@ -19,7 +19,8 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "forceConsistentCasingInFileNames": true,
-    // 只做类型检查，不输出文件（产物由 electron-vite 生成到 out/）
+    // 只做类型检查（npm run typecheck），不输出文件；
+    // 若开启 emit 只会把裸 JS 写回源码目录污染仓库，故关闭
     "noEmit": true
   },
   "include": ["electron.vite.config.ts", "src/main/**/*.ts", "src/preload/**/*.ts"]
