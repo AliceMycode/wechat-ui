@@ -1,0 +1,6 @@
+// 渲染进程（React 页面）的 TypeScript 配置。
+// 编译选项与 include 均继承自 tsconfig.json（含 @renderer 路径别名和 window.api 类型声明），
+// 这里只保留 extends，作为渲染进程检查的独立入口供 typecheck 脚本使用。
+{
+  "extends": "./tsconfig.json"
+}

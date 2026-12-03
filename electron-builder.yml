@@ -1,0 +1,25 @@
+# electron-builder 打包配置（npm run dist 时读取）
+# 应用唯一标识，一般用反向域名，Windows 上用于识别应用
+appId: com.wechat.ui
+# 安装后显示的应用名 / 可执行文件名
+productName: WeChatUI
+
+directories:
+  # 打包产物（安装程序等）的输出目录，对应 .gitignore 里的 release/
+  output: release
+
+# 打进安装包的文件白名单：只需要编译产物和 package.json
+files:
+  - out/**/*
+  - package.json
+
+win:
+  # Windows 目标：生成 NSIS 安装程序（.exe）
+  target:
+    - nsis
+
+nsis:
+  # 关闭一键安装，显示安装向导
+  oneClick: false
+  # 允许用户在向导里修改安装目录
+  allowToChangeInstallationDirectory: true

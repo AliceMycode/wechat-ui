@@ -1,0 +1,35 @@
+// 基础 TypeScript 配置：实际主要服务于渲染进程（React），并被 tsconfig.web.json 继承；
+// IDE 默认也读取这个文件做代码提示。检查主进程请用 tsconfig.node.json。
+{
+  "compilerOptions": {
+    // 编译目标语法级别
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    // 可用的内置类型：DOM（浏览器 API）、DOM.Iterable（DOM 类型可迭代）
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    // 使用打包器的模块解析规则（支持省略扩展名等 Vite 写法）
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    // 每个文件必须能独立编译（Vite/esbuild 逐文件转译的前提）
+    "isolatedModules": true,
+    // 只做类型检查，不输出文件（产物由 vite 生成）
+    "noEmit": true,
+    // React 17+ 的 JSX 自动运行时：写 JSX 不需要手动 import React
+    "jsx": "react-jsx",
+    // 严格模式：开启全套严格类型检查
+    "strict": true,
+    // 声明了但未使用的变量/参数也报错，防止产生死代码
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+    // 路径别名：@renderer/* → src/renderer/src/*，需与 electron.vite.config.ts 的 alias 保持一致
+    "baseUrl": ".",
+    "paths": {
+      "@renderer/*": ["src/renderer/src/*"]
+    }
+  },
+  // 包含渲染进程源码，以及 preload 暴露的 window.api 类型声明
+  "include": ["src/renderer/src", "src/preload/index.d.ts"]
+}

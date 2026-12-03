@@ -1,0 +1,26 @@
+// 主进程 + preload + 构建配置文件（electron.vite.config.ts）的 TypeScript 配置。
+// 运行在 Node 环境，所以引入 node 类型；代码由 electron-vite(vite) 打包，tsc 只做类型检查。
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    // 主进程无 DOM，但仍需 DOM 类型给 fetch/RequestInit 等 Web API 用（Electron 主进程内置）
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    // 使用打包器的模块解析规则（与 Vite 一致）
+    "moduleResolution": "Bundler",
+    // 引入 Node 与 electron-vite 的类型（__dirname、process、ELECTRON_RENDERER_URL 等）
+    "types": ["node", "electron-vite/node"],
+    // 严格模式：开启全套严格类型检查
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    // 声明了但未使用的变量/参数也报错，防止产生死代码
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+    // 只做类型检查，不输出文件（产物由 electron-vite 生成到 out/）
+    "noEmit": true
+  },
+  "include": ["electron.vite.config.ts", "src/main/**/*.ts", "src/preload/**/*.ts"]
+}
