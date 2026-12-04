@@ -16,37 +16,37 @@ interface HttpResponsePayload {
 }
 
 function registerIpcHandlers(): void {
-  ipcMain.handle(
-    'http:request',
-    async (_event, payload: HttpRequestPayload): Promise<HttpResponsePayload> => {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 15000)
-      try {
-        const init: RequestInit = {
-          method: payload.method ?? 'GET',
-          headers: { 'Content-Type': 'application/json', ...payload.headers },
-          signal: controller.signal
-        }
-        if (payload.body !== undefined) {
-          init.body = JSON.stringify(payload.body)
-        }
-        const response = await net.fetch(`${API_BASE}${payload.path}`, init)
-        console.log(`[api] ${init.method} ${payload.path} -> ${response.status}`)
-        const text = await response.text()
-        let body: unknown = null
-        if (text) {
-          try {
-            body = JSON.parse(text)
-          } catch {
-            body = text
-          }
-        }
-        return { status: response.status, body }
-      } finally {
-        clearTimeout(timer)
+  ipcMain.handle('http:request', async (
+    _event,
+    payload: HttpRequestPayload
+  ): Promise<HttpResponsePayload> => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 15000)
+    try {
+      const init: RequestInit = {
+        method: payload.method ?? 'GET',
+        headers: { 'Content-Type': 'application/json', ...payload.headers },
+        signal: controller.signal
       }
+      if (payload.body !== undefined) {
+        init.body = JSON.stringify(payload.body)
+      }
+      const response = await net.fetch(`${API_BASE}${payload.path}`, init)
+      console.log(`[api] ${init.method} ${payload.path} -> ${response.status}`)
+      const text = await response.text()
+      let body: unknown = null
+      if (text) {
+        try {
+          body = JSON.parse(text)
+        } catch {
+          body = text
+        }
+      }
+      return { status: response.status, body }
+    } finally {
+      clearTimeout(timer)
     }
-  )
+  })
 
   ipcMain.handle('window:minimize', (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize()

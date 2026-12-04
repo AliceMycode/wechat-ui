@@ -47,7 +47,11 @@ export default function ThemeToggle(): JSX.Element {
       title={`主题：${LABELS[mode]}，点击切换`}
       aria-label={`主题：${LABELS[mode]}，点击切换`}
       onClick={() => setMode(next)}
-      className="mx-1 flex h-7 w-7 items-center justify-center rounded text-[var(--wx-text-secondary)] transition-colors hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]"
+      className={[
+        'mx-1 flex h-7 w-7 items-center justify-center rounded',
+        'text-[var(--wx-text-secondary)] transition-colors',
+        'hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]'
+      ].join(' ')}
     >
       {ICONS[mode]}
     </button>

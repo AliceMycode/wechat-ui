@@ -93,11 +93,12 @@ export default function Login(): JSX.Element {
               setTab(item)
               setError('')
             }}
-            className={`-mb-px border-b-2 pb-2 text-sm transition-colors ${
+            className={[
+              '-mb-px border-b-2 pb-2 text-sm transition-colors',
               tab === item
                 ? 'border-[#07c160] font-medium text-[var(--wx-text)]'
                 : 'border-transparent text-[var(--wx-text-secondary)] hover:text-[var(--wx-text)]'
-            }`}
+            ].join(' ')}
           >
             {item === 'password' ? '密码登录' : '短信登录'}
           </button>
@@ -139,7 +140,10 @@ export default function Login(): JSX.Element {
                   type="button"
                   disabled={countdown > 0 || sending}
                   onClick={() => void handleSendCode()}
-                  className="shrink-0 text-xs text-[#07c160] disabled:cursor-not-allowed disabled:text-[var(--wx-text-tertiary)]"
+                  className={[
+                    'shrink-0 text-xs text-[#07c160] disabled:cursor-not-allowed',
+                    'disabled:text-[var(--wx-text-tertiary)]'
+                  ].join(' ')}
                 >
                   {countdown > 0 ? `${countdown}s 后重发` : sending ? '发送中…' : '获取验证码'}
                 </button>
@@ -153,7 +157,11 @@ export default function Login(): JSX.Element {
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 h-10 w-full rounded-md bg-[#07c160] text-sm font-medium text-white transition-colors hover:bg-[#06ad56] disabled:cursor-not-allowed disabled:opacity-60"
+          className={[
+            'mt-6 h-10 w-full rounded-md bg-[#07c160] text-sm font-medium',
+            'text-white transition-colors hover:bg-[#06ad56]',
+            'disabled:cursor-not-allowed disabled:opacity-60'
+          ].join(' ')}
         >
           {loading ? '登录中…' : '登录'}
         </button>

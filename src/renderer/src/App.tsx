@@ -27,9 +27,16 @@ export default function App(): JSX.Element {
 
   return (
     <HashRouter>
-      <div className="flex h-screen flex-col overflow-hidden bg-[var(--wx-bg)] text-[var(--wx-text)]">
+      <div
+        className={[
+          'flex h-screen flex-col overflow-hidden bg-[var(--wx-bg)]',
+          'text-[var(--wx-text)]'
+        ].join(' ')}
+      >
         <TitleBar />
-        <main className="min-h-0 flex-1">{status === 'ready' ? <AppRoutes /> : <BootScreen />}</main>
+        <main className="min-h-0 flex-1">
+          {status === 'ready' ? <AppRoutes /> : <BootScreen />}
+        </main>
       </div>
     </HashRouter>
   )
@@ -38,8 +45,18 @@ export default function App(): JSX.Element {
 function BootScreen(): JSX.Element {
   return (
     <div className="flex h-full items-center justify-center">
-      <div className="flex flex-col items-center gap-4 text-[var(--wx-text-secondary)]">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#07c160] text-2xl font-semibold text-white">
+      <div
+        className={[
+          'flex flex-col items-center gap-4',
+          'text-[var(--wx-text-secondary)]'
+        ].join(' ')}
+      >
+        <div
+          className={[
+            'flex h-14 w-14 items-center justify-center rounded-2xl',
+            'bg-[#07c160] text-2xl font-semibold text-white'
+          ].join(' ')}
+        >
           微
         </div>
         <span className="text-sm">正在恢复登录状态…</span>

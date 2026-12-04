@@ -10,7 +10,12 @@ interface AuthState {
   user: UserProfile | null
   status: 'idle' | 'loading' | 'ready'
   sendSmsCode: (phone: string, scene: 'register' | 'login') => Promise<void>
-  register: (input: { phone: string; password: string; nickname: string; code: string }) => Promise<void>
+  register: (input: {
+    phone: string
+    password: string
+    nickname: string
+    code: string
+  }) => Promise<void>
   loginByPassword: (phone: string, password: string) => Promise<void>
   loginBySms: (phone: string, code: string) => Promise<void>
   logout: () => Promise<void>

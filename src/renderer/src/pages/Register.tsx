@@ -130,7 +130,10 @@ export default function Register(): JSX.Element {
                 type="button"
                 disabled={countdown > 0 || sending}
                 onClick={() => void handleSendCode()}
-                className="shrink-0 text-xs text-[#07c160] disabled:cursor-not-allowed disabled:text-[var(--wx-text-tertiary)]"
+                className={[
+                  'shrink-0 text-xs text-[#07c160] disabled:cursor-not-allowed',
+                  'disabled:text-[var(--wx-text-tertiary)]'
+                ].join(' ')}
               >
                 {countdown > 0 ? `${countdown}s 后重发` : sending ? '发送中…' : '获取验证码'}
               </button>
@@ -138,7 +141,12 @@ export default function Register(): JSX.Element {
           />
         </div>
 
-        <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-[var(--wx-text-secondary)]">
+        <label
+          className={[
+            'mt-4 flex items-start gap-2 text-xs leading-5',
+            'text-[var(--wx-text-secondary)]'
+          ].join(' ')}
+        >
           <input
             type="checkbox"
             checked={agreed}
@@ -156,7 +164,11 @@ export default function Register(): JSX.Element {
         <button
           type="submit"
           disabled={loading}
-          className="mt-5 h-10 w-full rounded-md bg-[#07c160] text-sm font-medium text-white transition-colors hover:bg-[#06ad56] disabled:cursor-not-allowed disabled:opacity-60"
+          className={[
+            'mt-5 h-10 w-full rounded-md bg-[#07c160] text-sm font-medium',
+            'text-white transition-colors hover:bg-[#06ad56]',
+            'disabled:cursor-not-allowed disabled:opacity-60'
+          ].join(' ')}
         >
           {loading ? '注册中…' : '注册并登录'}
         </button>

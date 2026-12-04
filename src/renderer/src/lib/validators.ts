@@ -13,7 +13,8 @@ export function validatePassword(password: string): string | null {
   if (!/^[!-~]+$/.test(password)) {
     return '密码只能包含 ASCII 可打印字符（不含空格）'
   }
-  const kinds = [/[A-Za-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(password)).length
+  const kinds = [/[A-Za-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) =>
+    pattern.test(password)).length
   if (kinds < 2) {
     return '密码需包含字母、数字、符号中的至少两种'
   }

@@ -24,8 +24,11 @@
 - 如果设成 ES5，这些语法会被改写成三元表达式、辅助函数等，产物变大变慢
 - Electron 内置的 Chromium/Node 很新，ES2020 完全够用，产物接近源码
 
-> **注意（本项目实测结论）**：本项目的 `tsc` 只做类型检查（`noEmit: true`），**不负责产出 JS**，因此 `target` 不会决定最终产物的语法级别。真正转译代码的是 esbuild：electron-vite 会根据 Electron 版本自动设置构建 target（Electron 31 → 渲染进程 `chrome126`，主进程/preload `node20`），且 esbuild **不读取** tsconfig 的 `target`。
-> tsconfig 的 `target` 在这里的实际作用是**类型检查层面的语义**：默认 `lib` 的推导、`useDefineForClassFields` 的默认值、部分语法门限判断。
+> **注意（本项目实测结论）**：本项目的 `tsc` 只做类型检查（`noEmit: true`）， **不负责产出 JS**，因此 `target`
+> 不会决定最终产物的语法级别。真正转译代码的是 esbuild：electron-vite 会根据 Electron 版本自动设置构建 target（Electron 31 →
+> 渲染进程 `chrome126`，主进程/preload `node20`），且 esbuild **不读取** tsconfig 的 `target`。
+> tsconfig 的 `target` 在这里的实际作用是 **类型检查层面的语义**：默认 `lib` 的推导、`useDefineForClassFields`
+> 的默认值、部分语法门限判断。
 
 ### 2. `"useDefineForClassFields": true`
 
@@ -40,7 +43,8 @@ class Foo {
 - `true`：按 ES2022 标准语义编译，用 `Object.defineProperty` 定义字段（真正的"类字段"行为）
 - `false`：用赋值语义（`this.bar = 1`），更接近旧式写法
 
-`true` 是更标准、更符合现代 JS 的行为。和 `target` 配合：`target` 是 ES2022+ 时它默认就是 `true`。这里显式开启，保证 class 字段行为符合现代标准，避免继承场景下的微妙差异。
+`true` 是更标准、更符合现代 JS 的行为。和 `target` 配合：`target` 是 ES2022+ 时它默认就是 `true`。这里显式开启，保证 class
+字段行为符合现代标准，避免继承场景下的微妙差异。
 
 > 补充：esbuild 转译时会读取 tsconfig 的 `useDefineForClassFields`，所以这里显式写 `true`，能保证类型检查与运行时语义一致。
 
@@ -65,7 +69,8 @@ class Foo {
 
 因为最终由 Vite/esbuild 打包，这里设 `ESNext` 表示"按 ESM 语义理解代码"，配合 `moduleResolution: "Bundler"` 使用。
 
-> 注意：`import.meta`（如 `import.meta.env.DEV`）只有在 `module` 为 `es2020`/`es2022`/`esnext`/`system` 时才被 TS 允许，所以这个配置不能随便删。
+> 注意：`import.meta`（如 `import.meta.env.DEV`）只有在 `module` 为 `es2020`/`es2022`/`esnext`/`system` 时才被 TS
+> 允许，所以这个配置不能随便删。
 
 ### 5. `"skipLibCheck": true`
 
@@ -87,7 +92,7 @@ class Foo {
 
 这是专门为 Vite 这类打包器设计的解析模式，必须配 `module: "ESNext"` 使用。
 
-> 注意：路径别名（如 `@renderer/*`）**不是**这个选项解析的，而是由下面的 `baseUrl` + `paths` 负责。
+> 注意：路径别名（如 `@renderer/*`） **不是**这个选项解析的，而是由下面的 `baseUrl` + `paths` 负责。
 
 ### 7. `"resolveJsonModule": true`
 
@@ -106,14 +111,15 @@ import config from './config.json'
 
 要求每个文件必须能独立编译，不能依赖"跨文件的类型信息"做转译。
 
-原因：Vite/esbuild 是逐文件转译的（不做全局类型分析），某些 TS 特性（如 `const enum`、仅类型的 export）在逐文件转译时会出问题。开启后 TS 会提前报错提醒你：
+原因：Vite/esbuild 是逐文件转译的（不做全局类型分析），某些 TS 特性（如 `const enum`、仅类型的 export）在逐文件转译时会出问题。开启后
+TS 会提前报错提醒你：
 
 ```ts
 // ❌ 会报错：必须用 `export type`
-export { SomeType } from './types'
+export {SomeType} from './types'
 
 // ✅ 正确写法
-export type { SomeType } from './types'
+export type {SomeType} from './types'
 ```
 
 这是 Vite/esbuild 逐文件转译的前提，不开的话可能编译通过但运行时报错。
@@ -141,21 +147,22 @@ export function App() {
 }
 ```
 
-编译后会自动引入 `react/jsx-runtime`，更简洁。注意：不配置 `jsx` 时，`.tsx` 文件会直接报错（"Cannot use JSX unless the '--jsx' flag is provided"）。
+编译后会自动引入 `react/jsx-runtime`，更简洁。注意：不配置 `jsx` 时，`.tsx` 文件会直接报错（"Cannot use JSX unless the
+'--jsx' flag is provided"）。
 
 ### 11. `"strict": true`
 
 开启全套严格类型检查，是一个总开关，等价于同时开启：
 
-| 子选项 | 作用 |
-|---|---|
-| `strictNullChecks` | `null`/`undefined` 必须显式处理 |
-| `strictFunctionTypes` | 函数参数类型检查更严格（逆变） |
-| `strictBindCallApply` | `bind`/`call`/`apply` 参数类型严格校验 |
-| `strictPropertyInitialization` | class 属性必须初始化 |
-| `noImplicitAny` | 不允许隐式 `any` |
-| `noImplicitThis` | 不允许隐式 `this` |
-| `alwaysStrict` | 输出 `"use strict"` |
+| 子选项                         | 作用                                   |
+|--------------------------------|----------------------------------------|
+| `strictNullChecks`             | `null`/`undefined` 必须显式处理        |
+| `strictFunctionTypes`          | 函数参数类型检查更严格（逆变）         |
+| `strictBindCallApply`          | `bind`/`call`/`apply` 参数类型严格校验 |
+| `strictPropertyInitialization` | class 属性必须初始化                   |
+| `noImplicitAny`                | 不允许隐式 `any`                       |
+| `noImplicitThis`               | 不允许隐式 `this`                      |
+| `alwaysStrict`                 | 输出 `"use strict"`                    |
 
 开启后类型更安全，但写代码要求更高。新项目强烈建议开。
 
@@ -164,7 +171,7 @@ export function App() {
 声明了但未使用的局部变量报错。
 
 ```ts
-const unused = 123   // ❌ 报错：'unused' is declared but never read
+const unused = 123 // ❌ 报错：'unused' is declared but never read
 ```
 
 防止产生死代码，保持代码整洁。
@@ -174,7 +181,8 @@ const unused = 123   // ❌ 报错：'unused' is declared but never read
 声明了但未使用的函数参数报错。
 
 ```ts
-function foo(a: number, b: string) {   // ❌ b 未使用，报错
+function foo(a: number, b: string) {
+  // ❌ b 未使用，报错
   return a
 }
 ```
@@ -190,7 +198,7 @@ function foo(a: number, b: string) {   // ❌ b 未使用，报错
 防止在 macOS/Windows（大小写不敏感）能跑、在 Linux（大小写敏感）报错：
 
 ```ts
-import Foo from './foo'   // 实际文件是 Foo.tsx → 报错提醒
+import Foo from './foo' // 实际文件是 Foo.tsx → 报错提醒
 ```
 
 跨平台协作时很有用，避免"我本地能跑，CI 上挂"的问题。
@@ -219,7 +227,9 @@ import Foo from '../../components/Foo'
 // electron.vite.config.ts
 resolve: {
   alias: {
-    '@renderer': resolve('src/renderer/src')
+    '@renderer'
+  :
+    resolve('src/renderer/src')
   }
 }
 ```
@@ -239,12 +249,13 @@ resolve: {
 
 参与类型检查的文件范围。
 
-| 路径 | 作用 |
-|---|---|
-| `src/renderer/src` | 渲染进程（React）源码 |
+| 路径                     | 作用                                 |
+|--------------------------|--------------------------------------|
+| `src/renderer/src`       | 渲染进程（React）源码                |
 | `src/preload/index.d.ts` | preload 暴露的 `window.api` 类型声明 |
 
-第二个很关键：preload 通过 `contextBridge` 往 `window` 上挂 API，渲染进程要用 `window.api.xxx`。这个 `.d.ts` 声明了 `window.api` 的类型，渲染进程才能有类型提示和检查。
+第二个很关键：preload 通过 `contextBridge` 往 `window` 上挂 API，渲染进程要用 `window.api.xxx`。这个 `.d.ts` 声明了
+`window.api` 的类型，渲染进程才能有类型提示和检查。
 
 主进程代码不在 `include` 里，因为它由 `tsconfig.node.json` 单独检查（没有 DOM，环境不同）。
 
@@ -266,14 +277,14 @@ tsconfig.node.json → 单独检查主进程（无 DOM，Node 环境）
 
 ## 四、几个最值得记住的配置
 
-| 配置 | 一句话 |
-|---|---|
-| `target: ES2020` | 类型检查层面的语法级别（产物语法由 esbuild/Vite 决定） |
-| `moduleResolution: Bundler` | 按打包器规则解析模块，支持省略扩展名 |
-| `isolatedModules: true` | 每个文件独立编译，Vite 逐文件转译的前提 |
-| `noEmit: true` | tsc 只检查类型，产物交给 Vite |
-| `jsx: react-jsx` | 写 JSX 不用 import React |
-| `strict: true` | 全套严格类型检查 |
-| `paths` + Vite alias | 必须两边一致，否则 IDE 和构建行为割裂 |
+| 配置                        | 一句话                                                 |
+|-----------------------------|--------------------------------------------------------|
+| `target: ES2020`            | 类型检查层面的语法级别（产物语法由 esbuild/Vite 决定） |
+| `moduleResolution: Bundler` | 按打包器规则解析模块，支持省略扩展名                   |
+| `isolatedModules: true`     | 每个文件独立编译，Vite 逐文件转译的前提                |
+| `noEmit: true`              | tsc 只检查类型，产物交给 Vite                          |
+| `jsx: react-jsx`            | 写 JSX 不用 import React                               |
+| `strict: true`              | 全套严格类型检查                                       |
+| `paths` + Vite alias        | 必须两边一致，否则 IDE 和构建行为割裂                  |
 
 尤其是最后一条 `paths` 和 Vite alias 的对齐，是这个项目配置里最容易出问题的地方。

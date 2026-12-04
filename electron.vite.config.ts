@@ -38,8 +38,8 @@ export default defineConfig({
       }
     },
     // 启用 React 插件（@vitejs/plugin-react），提供 JSX 转换、Fast Refresh（热更新）等
-    plugins: [react()],
+    plugins: [react()]
     // build: { target: 'chrome126' },   // 生产构建（Rollup+esbuild）
     // esbuild: { target: 'esnext' }     // 开发期即时转译
-  },
+  }
 })

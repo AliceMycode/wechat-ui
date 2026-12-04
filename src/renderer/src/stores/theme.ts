@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { applyTheme, resolveTheme, type ResolvedTheme, type ThemeMode } from '../lib/theme'
+import { applyTheme, type ResolvedTheme, resolveTheme, type ThemeMode } from '../lib/theme'
 
 interface ThemeState {
   mode: ThemeMode

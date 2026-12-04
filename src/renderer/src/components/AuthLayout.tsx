@@ -8,7 +8,12 @@ interface AuthLayoutProps {
 
 function WeChatLogo(): JSX.Element {
   return (
-    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#07c160] shadow-sm">
+    <div
+      className={[
+        'flex h-16 w-16 items-center justify-center rounded-2xl',
+        'bg-[#07c160] shadow-sm'
+      ].join(' ')}
+    >
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
         <ellipse cx="15.5" cy="15" rx="11" ry="9" fill="#ffffff" />
         <ellipse cx="24.5" cy="23.5" rx="9.5" ry="8" fill="#ffffff" opacity="0.92" />
@@ -24,7 +29,12 @@ function WeChatLogo(): JSX.Element {
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps): JSX.Element {
   return (
     <div className="flex h-full">
-      <aside className="flex w-[44%] min-w-[300px] flex-col justify-between bg-[var(--wx-panel-2)] px-10 py-12">
+      <aside
+        className={[
+          'flex w-[44%] min-w-[300px] flex-col justify-between',
+          'bg-[var(--wx-panel-2)] px-10 py-12'
+        ].join(' ')}
+      >
         <div>
           <WeChatLogo />
           <h1 className="mt-6 text-2xl font-semibold tracking-wide">微信</h1>
