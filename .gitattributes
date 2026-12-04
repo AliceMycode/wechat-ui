@@ -1,0 +1,2 @@
+# 统一以 CRLF 检出到工作区；仓库内按 LF 存储（core.autocrlf=true）
+* text=auto eol=crlf
