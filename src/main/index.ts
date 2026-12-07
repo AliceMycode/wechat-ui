@@ -1,134 +1,142 @@
-import { app, BrowserWindow, ipcMain, net, shell } from 'electron'
+// 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、shell（系统外壳）
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+// 从 Node.js 标准库导入路径拼接工具
 import { join } from 'path'
 
-const API_BASE = process.env['WECHAT_API_BASE'] ?? 'http://localhost:8080'
-
-interface HttpRequestPayload {
-  path: string
-  method?: string
-  headers?: Record<string, string>
-  body?: unknown
-}
-
-interface HttpResponsePayload {
-  status: number
-  body: unknown
-}
-
+// 注册所有 IPC 处理器，供渲染进程通过 preload 暴露的 window.api 调用
 function registerIpcHandlers(): void {
-  ipcMain.handle('http:request', async (
-    _event,
-    payload: HttpRequestPayload
-  ): Promise<HttpResponsePayload> => {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 15000)
-    try {
-      const init: RequestInit = {
-        method: payload.method ?? 'GET',
-        headers: { 'Content-Type': 'application/json', ...payload.headers },
-        signal: controller.signal
-      }
-      if (payload.body !== undefined) {
-        init.body = JSON.stringify(payload.body)
-      }
-      const response = await net.fetch(`${API_BASE}${payload.path}`, init)
-      console.log(`[api] ${init.method} ${payload.path} -> ${response.status}`)
-      const text = await response.text()
-      let body: unknown = null
-      if (text) {
-        try {
-          body = JSON.parse(text)
-        } catch {
-          body = text
-        }
-      }
-      return { status: response.status, body }
-    } finally {
-      clearTimeout(timer)
-    }
-  })
-
+  // 处理器：最小化窗口
   ipcMain.handle('window:minimize', (event) => {
+    // 根据触发事件找到所属窗口，存在则调用 minimize 最小化
     BrowserWindow.fromWebContents(event.sender)?.minimize()
   })
 
+  // 处理器：切换最大化 / 还原，返回操作后的状态（true = 已最大化）
   ipcMain.handle('window:toggle-maximize', (event): boolean => {
+    // 根据触发事件找到所属窗口
     const target = BrowserWindow.fromWebContents(event.sender)
+    // 找不到窗口时直接返回未最大化
     if (!target) {
       return false
     }
+    // 如果当前已最大化，则还原窗口
     if (target.isMaximized()) {
+      // 还原为普通窗口
       target.unmaximize()
+      // 返回还原后的状态
       return false
     }
+    // 否则执行最大化
     target.maximize()
+    // 返回最大化后的状态
     return true
   })
 
+  // 处理器：关闭窗口
   ipcMain.handle('window:close', (event) => {
+    // 根据触发事件找到所属窗口，存在则关闭
     BrowserWindow.fromWebContents(event.sender)?.close()
   })
 }
 
+// 创建主窗口并完成加载
 function createWindow(): void {
+  // 实例化无边框主窗口，初始隐藏，等页面就绪后再显示，避免白屏闪烁
   const mainWindow = new BrowserWindow({
+    // 窗口初始宽度（像素）
     width: 1000,
+    // 窗口初始高度（像素）
     height: 680,
+    // 窗口最小宽度，防止拖得太窄导致布局错乱
     minWidth: 880,
+    // 窗口最小高度
     minHeight: 560,
+    // 使用无边框模式，标题栏由渲染进程自绘（见 TitleBar 组件）
     frame: false,
+    // 创建时不立即显示
     show: false,
+    // 窗口背景色，与页面底色一致，减少加载时的视觉突变
     backgroundColor: '#f5f5f5',
+    // 窗口的 Web 相关配置
     webPreferences: {
+      // 指定预加载脚本路径，用于向渲染进程安全暴露 IPC 能力
       preload: join(__dirname, '../preload/index.js'),
+      // 开启上下文隔离：渲染进程与预加载脚本运行在隔离的 JS 上下文中，防止原型污染
       contextIsolation: true,
+      // 关闭渲染进程对 Node.js API 的直接访问，降低安全风险
       nodeIntegration: false,
+      // 关闭沙箱，让预加载脚本可以使用 Node 能力（配合 contextIsolation 保证安全）
       sandbox: false
     }
   })
 
+  // 页面首帧渲染完成后再显示窗口，避免用户看到空白窗口
   mainWindow.on('ready-to-show', () => mainWindow.show())
 
+  // 监听键盘输入，用于处理开发者工具快捷键
   mainWindow.webContents.on('before-input-event', (event, input) => {
+    // 只处理按键按下事件，忽略抬起事件
     if (input.type !== 'keyDown') {
       return
     }
+    // 判断是否按下了 F12
     const isF12 = input.key === 'F12'
+    // 判断是否按下了 Ctrl + Shift + I（不区分字母大小写）
     const isToggleShortcut =
       input.control && input.shift && (input.key === 'I' || input.key === 'i')
+    // 命中任一快捷键时切换开发者工具
     if (isF12 || isToggleShortcut) {
+      // 打开 / 关闭开发者工具
       mainWindow.webContents.toggleDevTools()
+      // 阻止快捷键的默认行为，避免被页面或其他逻辑处理
       event.preventDefault()
     }
   })
 
+  // 拦截页面内发起的 window.open / 新窗口打开请求
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    // 改用系统默认浏览器打开链接，而不是在应用内新建窗口
     void shell.openExternal(url)
+    // 拒绝在应用内创建新窗口
     return { action: 'deny' }
   })
 
+  // 读取开发服务器地址：electron-vite dev 启动时会注入该环境变量，生产环境不存在
   const rendererUrl = process.env['ELECTRON_RENDERER_URL']
+  // 开发环境：直接加载 Vite 开发服务器地址，享受热更新
   if (rendererUrl) {
+    // 异步加载开发服务器页面，忽略返回的 Promise
     void mainWindow.loadURL(rendererUrl)
   } else {
+    // 生产环境：加载打包后的本地 HTML 文件
     void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 }
 
+// 等待 Electron 完成初始化（app ready）后再创建窗口
 app.whenReady().then(() => {
+  // 设置 Windows 任务栏分组及应用标识，需与 electron-builder 配置保持一致
   app.setAppUserModelId('com.wechat.ui')
+  // 先注册 IPC 处理器，保证窗口创建后立即可调用
   registerIpcHandlers()
+  // 创建主窗口
   createWindow()
 
+  // macOS 特性：点击 Dock 图标且没有窗口时，重新创建一个窗口
   app.on('activate', () => {
+    // 判断当前是否没有任何存活窗口
     if (BrowserWindow.getAllWindows().length === 0) {
+      // 没有窗口时重新创建
       createWindow()
     }
   })
 })
 
+// 监听"所有窗口已关闭"事件
 app.on('window-all-closed', () => {
+  // 非 macOS 关窗即退出
   if (process.platform !== 'darwin') {
+    // 退出应用（macOS 上保留进程，符合系统习惯）
     app.quit()
   }
 })

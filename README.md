@@ -68,10 +68,10 @@ npm run dist       # 生产构建 + electron-builder 打包，安装包在 relea
 
 默认后端地址为 `http://localhost:8080`，可用环境变量覆盖：
 
-| 环境变量          | 使用方                     | 说明                             |
-| ----------------- | -------------------------- | -------------------------------- |
-| `WECHAT_API_BASE` | 主进程 / Vite 开发代理目标 | 开发时 `/api` 请求被代理到此地址 |
-| `VITE_API_BASE`   | 渲染进程生产环境           | 生产环境 Axios 的 `baseURL`      |
+| 环境变量          | 使用方            | 说明                             |
+| ----------------- | ----------------- | -------------------------------- |
+| `WECHAT_API_BASE` | Vite 开发代理目标 | 开发时 `/api` 请求被代理到此地址 |
+| `VITE_API_BASE`   | 渲染进程生产环境  | 生产环境 Axios 的 `baseURL`      |
 
 接口响应统一为 `{ code, message, data }`，`code === '00000'` 表示成功；业务错误由 `client.ts` 转换为 `ApiError`。除登录/注册/短信外，请求自动携带 `Authorization: Bearer <token>`。
 
@@ -161,14 +161,13 @@ wechat-ui/
 ### 三进程模型
 
 - **主进程**（`src/main/index.ts`）：创建 1000×680 的无边框窗口，注册 IPC 处理器，处理窗口控制与外部链接，开发构建通过 `ELECTRON_RENDERER_URL` 加载，生产构建通过 `loadFile` 加载 `out/renderer/index.html`。
-- **预加载**（`src/preload/index.ts`）：在 `contextIsolation: true`、`nodeIntegration: false` 下，通过 `contextBridge` 暴露 `window.api`（`request`、`minimize`、`toggleMaximize`、`close`、`platform`）。
+- **预加载**（`src/preload/index.ts`）：在 `contextIsolation: true`、`nodeIntegration: false` 下，通过 `contextBridge` 暴露 `window.api`（`minimize`、`toggleMaximize`、`close`、`platform`）。
 - **渲染进程**（`src/renderer`）：React 应用，只通过 `window.api` 或 Axios 访问外部能力，不直接使用 Node API。
 
 ### 请求链路
 
 - **开发环境**：Axios `baseURL` 为空，请求 `/api/*` 由 Vite 开发服务器代理到 `WECHAT_API_BASE`，同源请求，无 CORS 问题，并能在 DevTools 中查看。
 - **生产环境**：页面以 `file://` 加载，Axios 直连 `VITE_API_BASE`。`file://` 源不受常规 CORS 限制，因此后端无需配置 CORS；如果以后改为 HTTP 托管渲染页面，则需要后端开启 CORS。
-- **备用通道**：主进程还注册了 `http:request` IPC（基于 Electron `net.fetch`，15 秒超时），并已在 `window.api.request` 暴露；当前渲染进程主要使用 Axios。
 
 ### 鉴权与状态
 
