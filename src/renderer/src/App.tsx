@@ -7,6 +7,7 @@ import { useThemeStore } from './stores/theme'
 
 export default function App(): JSX.Element {
   const status = useAuthStore((state) => state.status)
+  const token = useAuthStore((state) => state.token)
   const restore = useAuthStore((state) => state.restore)
 
   useEffect(() => {
@@ -35,7 +36,8 @@ export default function App(): JSX.Element {
       >
         <TitleBar />
         <main className="min-h-0 flex-1">
-          {status === 'ready' ? <AppRoutes /> : <BootScreen />}
+          {/* 无 token 时无需恢复登录态，直接进路由（会落到登录页）；有 token 才等待校验 */}
+          {status === 'ready' || !token ? <AppRoutes /> : <BootScreen />}
         </main>
       </div>
     </HashRouter>
