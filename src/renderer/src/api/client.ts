@@ -105,11 +105,12 @@ function toApiError(error: unknown): ApiError {
 }
 
 /**
- * 发起请求并解包后端统一响应结构。
- * 成功时返回 Result.data；HTTP 层失败由拦截器转成 ApiError，
- * 2xx 下的业务失败（结构异常 / code 非 00000）在本函数内抛出 ApiError。
+ * 发起请求并返回后端统一响应。
+ * 所有接口都返回完整外壳（code / message / data 及同级分页字段，分页参数仅分页接口存在），
+ * 由调用方自行决定取 data、message 还是分页信息。
+ * HTTP 层失败由拦截器转成 ApiError，2xx 下的业务失败（结构异常 / code 非 00000）在本函数内抛出 ApiError。
  */
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<Result<T>> {
   // 发起请求：非 2xx 会在此处抛错并中断函数，后续代码不会执行；
   // 能正常返回说明 HTTP 状态是 2xx
   const response = await http.request<Result<T>>({
@@ -128,6 +129,5 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (result.code !== '00000') {
     throw new ApiError(result.message || '请求失败', result.code, response.status)
   }
-  // 解包：调用方只关心业务数据，统一响应外壳的 code / message 在此丢弃
-  return result.data as T
+  return result
 }

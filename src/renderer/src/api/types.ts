@@ -1,7 +1,12 @@
 export interface Result<T> {
   code: string
   message: string
-  data?: T
+  data: T
+  /** 分页字段：仅分页接口返回，与 code / message 同级 */
+  pageNum?: number
+  pageSize?: number
+  total?: number
+  pages?: number
 }
 
 export interface TokenData {

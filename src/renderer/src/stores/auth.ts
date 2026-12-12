@@ -37,7 +37,7 @@ export const useAuthStore = create<AuthState>()(
 
       async register(input) {
         const deviceId = await getDeviceId()
-        const data = await authApi.register({
+        const { data } = await authApi.register({
           countryCode: '86',
           phone: input.phone,
           password: input.password,
@@ -52,7 +52,7 @@ export const useAuthStore = create<AuthState>()(
 
       async loginByPassword(phone, password) {
         const deviceId = await getDeviceId()
-        const data = await authApi.loginByPassword({
+        const { data } = await authApi.loginByPassword({
           countryCode: '86',
           phone,
           password,
@@ -65,7 +65,7 @@ export const useAuthStore = create<AuthState>()(
 
       async loginBySms(phone, code) {
         const deviceId = await getDeviceId()
-        const data = await authApi.loginBySms({
+        const { data } = await authApi.loginBySms({
           countryCode: '86',
           phone,
           code,
@@ -91,8 +91,8 @@ export const useAuthStore = create<AuthState>()(
           return
         }
         try {
-          const user = await authApi.fetchMe()
-          set({ user, status: 'ready' })
+          const { data } = await authApi.fetchMe()
+          set({ user: data, status: 'ready' })
         } catch (error) {
           if (error instanceof ApiError && error.status === 401) {
             set({ token: null, user: null, status: 'ready' })
@@ -117,8 +117,8 @@ export const useAuthStore = create<AuthState>()(
 async function finishLogin(token: string): Promise<void> {
   useAuthStore.setState({ token, status: 'loading' })
   try {
-    const user = await authApi.fetchMe()
-    useAuthStore.setState({ user, status: 'ready' })
+    const { data } = await authApi.fetchMe()
+    useAuthStore.setState({ user: data, status: 'ready' })
   } catch (error) {
     useAuthStore.setState({ token: null, user: null, status: 'ready' })
     throw error

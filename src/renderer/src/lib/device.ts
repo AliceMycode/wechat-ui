@@ -1,10 +1,7 @@
-const DEVICE_ID_KEY = 'wechat.deviceId'
-
-export function getDeviceId(): string {
-  let deviceId = localStorage.getItem(DEVICE_ID_KEY)
-  if (!deviceId) {
-    deviceId = crypto.randomUUID()
-    localStorage.setItem(DEVICE_ID_KEY, deviceId)
-  }
-  return deviceId
+/**
+ * 获取设备唯一标识。
+ * 由主进程生成并持久化到 userData 目录，清理渲染进程 storage 或切换 origin 都不影响。
+ */
+export function getDeviceId(): Promise<string> {
+  return window.api.getDeviceId()
 }

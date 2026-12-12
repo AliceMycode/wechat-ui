@@ -1,5 +1,9 @@
 // 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、shell（系统外壳）
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
+// 用于生成设备唯一标识
+import { randomUUID } from 'node:crypto'
+// 用于读写设备标识文件
+import { readFile, writeFile } from 'node:fs/promises'
 // 从 Node.js 标准库导入路径拼接工具
 import { join } from 'path'
 
@@ -36,6 +40,26 @@ function registerIpcHandlers(): void {
   ipcMain.handle('window:close', (event) => {
     // 根据触发事件找到所属窗口，存在则关闭
     BrowserWindow.fromWebContents(event.sender)?.close()
+  })
+
+  // 处理器：获取设备唯一标识
+  // 持久化在主进程 userData 目录，清理渲染进程 storage 或切换 origin 都不会改变
+  ipcMain.handle('device:get-id', async (): Promise<string> => {
+    // 设备标识文件路径：%APPDATA%/<应用名>/device-id
+    const file = join(app.getPath('userData'), 'device-id')
+    try {
+      // 已存在则直接复用
+      const saved = (await readFile(file, 'utf-8')).trim()
+      if (saved) {
+        return saved
+      }
+    } catch {
+      // 读取失败说明是首次启动，继续走生成逻辑
+    }
+    // 首次启动生成 UUID 并落盘，后续登录始终复用同一标识
+    const deviceId = randomUUID()
+    await writeFile(file, deviceId, 'utf-8')
+    return deviceId
   })
 }
 
