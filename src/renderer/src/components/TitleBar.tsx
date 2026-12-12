@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode } from 'react'
+import { type CSSProperties, type JSX, type ReactNode } from 'react'
 import ThemeToggle from './ThemeToggle'
 
 const dragStyle: CSSProperties = { WebkitAppRegion: 'drag' } as CSSProperties

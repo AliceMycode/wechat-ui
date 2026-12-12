@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import { useThemeStore } from '../stores/theme'
 import type { ThemeMode } from '../lib/theme'
 
@@ -37,9 +38,12 @@ const ICONS: Record<ThemeMode, JSX.Element> = {
 
 export default function ThemeToggle(): JSX.Element {
   const mode = useThemeStore((state) => state.mode)
+  const theme = useThemeStore((state) => state.theme)
   const setMode = useThemeStore((state) => state.setMode)
 
-  const next: ThemeMode = mode === 'system' ? 'light' : mode === 'light' ? 'dark' : 'system'
+  // 离开“跟随系统”时切到当前解析主题的反面，保证第一次点击一定有可见变化
+  const next: ThemeMode =
+    mode === 'system' ? (theme === 'dark' ? 'light' : 'dark') : mode === 'light' ? 'dark' : 'system'
 
   return (
     <button

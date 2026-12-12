@@ -31,17 +31,19 @@ export const useAuthStore = create<AuthState>()(
       status: 'idle',
 
       async sendSmsCode(phone, scene) {
-        await authApi.sendSmsCode({ phone, scene, deviceId: getDeviceId() })
+        const deviceId = await getDeviceId()
+        await authApi.sendSmsCode({ phone, scene, deviceId })
       },
 
       async register(input) {
+        const deviceId = await getDeviceId()
         const data = await authApi.register({
           countryCode: '86',
           phone: input.phone,
           password: input.password,
           nickname: input.nickname,
           code: input.code,
-          deviceId: getDeviceId(),
+          deviceId,
           deviceType: 1,
           deviceName: 'Electron'
         })
@@ -49,11 +51,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       async loginByPassword(phone, password) {
+        const deviceId = await getDeviceId()
         const data = await authApi.loginByPassword({
           countryCode: '86',
           phone,
           password,
-          deviceId: getDeviceId(),
+          deviceId,
           deviceType: 1,
           deviceName: 'Electron'
         })
@@ -61,11 +64,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       async loginBySms(phone, code) {
+        const deviceId = await getDeviceId()
         const data = await authApi.loginBySms({
           countryCode: '86',
           phone,
           code,
-          deviceId: getDeviceId(),
+          deviceId,
           deviceType: 1,
           deviceName: 'Electron'
         })

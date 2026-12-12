@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { type JSX, useEffect } from 'react'
 import { HashRouter } from 'react-router-dom'
 import TitleBar from './components/TitleBar'
 import AppRoutes from './router'
