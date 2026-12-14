@@ -39,11 +39,10 @@ export default function TitleBar(): JSX.Element {
     <header
       style={dragStyle}
       className={[
-        'flex h-9 shrink-0 select-none items-center justify-between',
-        'border-b border-[var(--wx-border)] bg-[var(--wx-titlebar)] pl-4'
+        'flex h-9 shrink-0 select-none items-center justify-end',
+        'bg-[var(--wx-titlebar)] pl-4'
       ].join(' ')}
     >
-      <span className="text-xs tracking-wide text-[var(--wx-text-secondary)]">微信</span>
       <div className="flex h-full items-center">
         <div style={noDragStyle}>
           <ThemeToggle />
