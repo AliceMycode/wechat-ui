@@ -6,34 +6,65 @@
 @tailwind utilities;
 
 :root {
-  --wx-bg: #f5f5f5;
-  --wx-panel: #ffffff;
-  --wx-panel-2: #f7f7f7;
-  --wx-sidebar: #2e2e2e;
-  --wx-sidebar-hover: #3a3a3a;
-  --wx-text: #1a1a1a;
-  --wx-text-secondary: #7f7f7f;
-  --wx-text-tertiary: #b2b2b2;
-  --wx-border: #e7e7e7;
-  --wx-input-bg: #ffffff;
-  --wx-hover: #f0f0f0;
+  /* 浅色同样保留系统亚克力：页面底色透明，标题栏 / 图标栏用半透明层叠在浅色 Acrylic 上 */
+  --wx-bg: transparent;
+  /* 浅色配色按微信 4.2 实测：列表/搜索带 (238,238,240)，搜索框/主区 (250,250,250)；
+     标题栏/图标栏是半透明层，直接透出浅色 Acrylic（激活偏蓝、失焦变亮），
+     颜色随背景位置变化，不再用实色模拟 */
+  --wx-panel: #fafafa;
+  --wx-panel-2: #eeeef0;
+  /* 叠在不透明面板上的柔和底色（登录页左栏、占位圆形） */
+  --wx-panel-muted: #f7f7f7;
+  /* 浅色 Acrylic 上叠约 51.4% 的 (228,228,238) 半透明层：
+     按实际合成实测，激活态黑底 (183,183,188)、白底 (227,227,232)，
+     失焦态 (220,220,225)，与微信标题栏 / 图标栏逐通道一致；
+     激活/失焦的明暗变化由 DWM 负责，不再用 CSS 覆盖 */
+  --wx-titlebar: rgba(228, 228, 238, 0.5137);
+  --wx-sidebar: rgba(228, 228, 238, 0.5137);
+  --wx-sidebar-hover: rgba(0, 0, 0, 0.06);
+  --wx-sidebar-text: rgba(0, 0, 0, 0.5);
+  --wx-sidebar-text-hover: rgba(0, 0, 0, 0.85);
+  --wx-sidebar-active: #07c160;
+  --wx-text: rgba(0, 0, 0, 0.9);
+  --wx-text-secondary: rgba(0, 0, 0, 0.55);
+  --wx-text-tertiary: rgba(0, 0, 0, 0.3);
+  --wx-border: rgba(0, 0, 0, 0.1);
+  --wx-search-bg: #eeeef0;
+  --wx-search-input-bg: #fafafa;
+  --wx-input-bg: rgba(0, 0, 0, 0.05);
+  --wx-hover: rgba(0, 0, 0, 0.06);
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;
 }
 
+/* 深色配色按微信 4.2 客户端实测（切换 Acrylic 3 / None 1 区分层，并分别取激活/失焦态）：
+   标题栏 / 图标栏是约 85% 不透明暗层：激活黑底合成 (40,40,41)、白底 (54,54,55)，失焦 (45,45,46)；
+   主聊天区 #1e1e1f、会话列表与搜索带同为 #2f2f30、搜索框 #3a3a3b 均为不透明色 */
 .dark {
-  --wx-bg: #191919;
-  --wx-panel: #252525;
-  --wx-panel-2: #1f1f1f;
-  --wx-sidebar: #111111;
-  --wx-sidebar-hover: #242424;
-  --wx-text: #e6e6e6;
-  --wx-text-secondary: #9a9a9a;
-  --wx-text-tertiary: #6b6b6b;
-  --wx-border: #333333;
-  --wx-input-bg: #2b2b2b;
-  --wx-hover: #303030;
+  --wx-bg: transparent;
+  --wx-panel: #1e1e1f;
+  --wx-panel-2: #2f2f30;
+  --wx-panel-muted: rgba(255, 255, 255, 0.078);
+  /* 深色 Acrylic 上叠约 84.7% 的 (38,38,39) 半透明层：
+     本机深色 Acrylic 原色实测 激活黑底 54 / 白底 146、失焦 84；
+     按 8bit 预乘合成，激活黑底 (40,40,41)、白底 (54,54,55)，失焦 (45,45,46)，
+     与微信标题栏 / 图标栏逐通道一致；激活/失焦的明暗变化由 DWM 负责，不再用 CSS 覆盖 */
+  --wx-titlebar: rgba(38, 38, 39, 0.847);
+  --wx-sidebar: rgba(38, 38, 39, 0.847);
+  --wx-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --wx-sidebar-text: rgba(255, 255, 255, 0.5);
+  --wx-sidebar-text-hover: rgba(255, 255, 255, 0.8);
+  /* 深色模式激活图标比品牌绿更深，取样自客户端 */
+  --wx-sidebar-active: #00a361;
+  --wx-text: rgba(255, 255, 255, 0.9);
+  --wx-text-secondary: rgba(255, 255, 255, 0.6);
+  --wx-text-tertiary: rgba(255, 255, 255, 0.35);
+  --wx-border: rgba(255, 255, 255, 0.08);
+  --wx-search-bg: #2f2f30;
+  --wx-search-input-bg: #3a3a3b;
+  --wx-input-bg: rgba(255, 255, 255, 0.05);
+  --wx-hover: rgba(255, 255, 255, 0.08);
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;

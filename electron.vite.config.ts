@@ -2,6 +2,8 @@ import { resolve } from 'path'
 import { defineConfig, externalizeDepsPlugin, loadEnv } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 
+import svgr from 'vite-plugin-svgr'
+
 // electron-vite 把工程拆成三个构建目标分别打包：
 //   main     → 主进程（Node 环境，src/main）
 //   preload  → 预加载脚本（隔离环境，src/preload，可通过 contextBridge 暴露 API）
@@ -46,7 +48,8 @@ export default defineConfig(({ mode }) => {
         }
       },
       // 启用 React 插件（@vitejs/plugin-react），提供 JSX 转换、Fast Refresh（热更新）等
-      plugins: [react()]
+      // svgr 让 `*.svg?react` 在构建期转成 React 组件，图标源文件保持为标准 .svg
+      plugins: [react(), svgr()]
       // build: { target: 'chrome126' },   // 生产构建（Rollup+esbuild）
       // esbuild: { target: 'esnext' }     // 开发期即时转译
     }

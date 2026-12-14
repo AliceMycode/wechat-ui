@@ -1,74 +1,27 @@
-import { type JSX, type ReactNode } from 'react'
+import { type JSX, useState } from 'react'
+import Icon, { type IconName } from '../components/Icon'
 import { useAuthStore } from '../stores/auth'
 
 interface NavItem {
   label: string
-  active?: boolean
-  icon: ReactNode
+  pinnedBottom?: boolean
+  icon: IconName
+  activeIcon?: IconName
 }
 
 const NAV_ITEMS: NavItem[] = [
-  {
-    label: '聊天',
-    active: true,
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M4 5.5h16v11H9l-5 4v-15z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-      </svg>
-    )
-  },
-  {
-    label: '通讯录',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path
-          d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-      </svg>
-    )
-  },
-  {
-    label: '朋友圈',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path
-          d="M12 3.5l2.4 6.1L20.5 12l-6.1 2.4L12 20.5l-2.4-6.1L3.5 12l6.1-2.4z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        />
-      </svg>
-    )
-  },
-  {
-    label: '设置',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path
-          d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-      </svg>
-    )
-  }
+  { label: '聊天', icon: 'chat', activeIcon: 'chat-active' },
+  { label: '通讯录', icon: 'contacts', activeIcon: 'contacts-active' },
+  { label: '收藏', icon: 'favorite', activeIcon: 'favorite-active' },
+  { label: '朋友圈', icon: 'moments', activeIcon: 'moments-active' },
+  { label: '手机', pinnedBottom: true, icon: 'phone' },
+  { label: '设置', pinnedBottom: true, icon: 'menu' }
 ]
 
 export default function Home(): JSX.Element {
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
+  const [activeNav, setActiveNav] = useState('聊天')
 
   const nickname = user?.nickname ?? '微信用户'
   const initial = nickname.slice(0, 1)
@@ -77,36 +30,47 @@ export default function Home(): JSX.Element {
     <div className="flex h-full">
       <nav
         className={[
-          'flex w-[56px] flex-col items-center gap-1',
-          'bg-[var(--wx-sidebar)] py-4'
+          'flex w-16 flex-col items-center gap-2',
+          'bg-[var(--wx-sidebar)] py-1'
         ].join(' ')}
       >
         <div
           title={nickname}
           className={[
-            'mb-4 flex h-9 w-9 items-center justify-center rounded-md',
-            'bg-[#07c160] text-sm font-medium text-white'
+            'mb-2 flex h-9 w-9 items-center justify-center rounded-lg',
+            'bg-[var(--wx-accent)] text-sm font-medium text-white'
           ].join(' ')}
         >
           {initial}
         </div>
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            title={item.label}
-            aria-label={item.label}
-            className={[
-              'flex h-10 w-10 items-center justify-center rounded-md',
-              'transition-colors',
-              item.active
-                ? 'text-[#07c160]'
-                : 'text-[#9a9a9a] hover:bg-[var(--wx-sidebar-hover)] hover:text-white'
-            ].join(' ')}
-          >
-            {item.icon}
-          </button>
-        ))}
+        {NAV_ITEMS.map((item, index) => {
+          const isActive = activeNav === item.label
+
+          return (
+            <button
+              key={item.label}
+              type="button"
+              title={item.label}
+              aria-label={item.label}
+              aria-pressed={item.activeIcon ? isActive : undefined}
+              onClick={item.activeIcon ? () => setActiveNav(item.label) : undefined}
+              className={[
+                'flex h-10 w-10 items-center justify-center rounded-md',
+                'transition-colors',
+                // 只有底部第一个图标参与 mt-auto，多个 auto 外边距会均分剩余高度
+                item.pinnedBottom && !NAV_ITEMS[index - 1]?.pinnedBottom ? 'mt-auto' : '',
+                isActive
+                  ? 'text-[var(--wx-sidebar-active)]'
+                  : [
+                      'text-[var(--wx-sidebar-text)]',
+                      'hover:bg-[var(--wx-sidebar-hover)] hover:text-[var(--wx-sidebar-text-hover)]'
+                    ].join(' ')
+              ].join(' ')}
+            >
+              <Icon name={isActive && item.activeIcon ? item.activeIcon : item.icon} size={25} />
+            </button>
+          )
+        })}
       </nav>
 
       <aside
@@ -115,26 +79,16 @@ export default function Home(): JSX.Element {
           'border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
         ].join(' ')}
       >
-        <div className="p-3">
+        <div className="bg-[var(--wx-search-bg)] p-3">
           <div
             className={[
-              'flex h-8 items-center rounded-md bg-[var(--wx-input-bg)]',
+              'flex h-8 items-center gap-1.5 rounded-md bg-[var(--wx-search-input-bg)]',
               'px-3 text-xs text-[var(--wx-text-tertiary)]'
             ].join(' ')}
           >
+            <Icon name="search" size={14} />
             搜索
           </div>
-        </div>
-        <div
-          className={[
-            'flex flex-1 flex-col items-center justify-center gap-2 px-6',
-            'text-center'
-          ].join(' ')}
-        >
-          <span className="text-sm text-[var(--wx-text-secondary)]">暂无会话</span>
-          <span className="text-xs text-[var(--wx-text-tertiary)]">
-            好友与会话功能将在后续版本接入
-          </span>
         </div>
       </aside>
 
@@ -150,10 +104,11 @@ export default function Home(): JSX.Element {
             type="button"
             onClick={() => void logout()}
             className={[
-              'rounded px-3 py-1.5 text-xs text-[var(--wx-text-secondary)]',
+              'flex items-center gap-1.5 rounded px-3 py-1.5 text-xs text-[var(--wx-text-secondary)]',
               'hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]'
             ].join(' ')}
           >
+            <Icon name="logout" size={14} />
             退出登录
           </button>
         </header>
@@ -166,18 +121,10 @@ export default function Home(): JSX.Element {
           <div
             className={[
               'flex h-16 w-16 items-center justify-center rounded-full',
-              'bg-[var(--wx-panel-2)] text-[var(--wx-text-tertiary)]'
+              'bg-[var(--wx-panel-muted)] text-[var(--wx-text-tertiary)]'
             ].join(' ')}
           >
-            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4 5.5h16v11H9l-5 4v-15z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon name="chat" size={30} />
           </div>
           <p className="text-sm text-[var(--wx-text-secondary)]">登录成功，聊天功能即将上线</p>
           {user && <p className="text-xs text-[var(--wx-text-tertiary)]">用户 ID：{user.userId}</p>}

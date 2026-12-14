@@ -1,4 +1,5 @@
 import { type JSX, type ReactNode } from 'react'
+import Icon from './Icon'
 
 interface AuthLayoutProps {
   title: string
@@ -6,37 +7,24 @@ interface AuthLayoutProps {
   children: ReactNode
 }
 
-function WeChatLogo(): JSX.Element {
-  return (
-    <div
-      className={[
-        'flex h-16 w-16 items-center justify-center rounded-2xl',
-        'bg-[#07c160] shadow-sm'
-      ].join(' ')}
-    >
-      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
-        <ellipse cx="15.5" cy="15" rx="11" ry="9" fill="#ffffff" />
-        <ellipse cx="24.5" cy="23.5" rx="9.5" ry="8" fill="#ffffff" opacity="0.92" />
-        <circle cx="11.5" cy="13" r="1.6" fill="#07c160" />
-        <circle cx="19" cy="13" r="1.6" fill="#07c160" />
-        <circle cx="21" cy="21.5" r="1.4" fill="#07c160" />
-        <circle cx="27.5" cy="21.5" r="1.4" fill="#07c160" />
-      </svg>
-    </div>
-  )
-}
-
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps): JSX.Element {
   return (
-    <div className="flex h-full">
+    <div className="flex h-full bg-[var(--wx-panel)]">
       <aside
         className={[
           'flex w-[44%] min-w-[300px] flex-col justify-between',
-          'bg-[var(--wx-panel-2)] px-10 py-12'
+          'bg-[var(--wx-panel-muted)] px-10 py-12'
         ].join(' ')}
       >
         <div>
-          <WeChatLogo />
+          <div
+            className={[
+              'flex h-16 w-16 items-center justify-center rounded-2xl',
+              'bg-[var(--wx-accent)] text-white shadow-sm'
+            ].join(' ')}
+          >
+            <Icon name="wechat-logo" size={38} />
+          </div>
           <h1 className="mt-6 text-2xl font-semibold tracking-wide">微信</h1>
           <p className="mt-2 text-sm leading-6 text-[var(--wx-text-secondary)]">一个生活方式</p>
         </div>

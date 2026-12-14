@@ -14,6 +14,8 @@ files:
   - package.json
 
 win:
+  # 应用图标（微信客户端官方图标，多尺寸 .ico）
+  icon: resources/icon.ico
   # Windows 目标：生成 NSIS 安装程序（.exe）
   target:
     - nsis

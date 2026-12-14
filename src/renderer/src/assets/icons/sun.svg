@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+<path d="M12.6555 2H11.3555V4.4H12.6555V2Z" fill="currentColor" />
+<path
+  d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z"
+  fill="currentColor"
+/>
+<path d="M19.6035 12.6504V11.3504H22.0035V12.6504H19.6035Z" fill="currentColor" />
+<path d="M2 11.3504V12.6504H4.4V11.3504H2Z" fill="currentColor" />
+<path
+  d="M4.4707 5.39092L5.38994 4.47168L7.087 6.16874L6.16776 7.08797L4.4707 5.39092Z"
+  fill="currentColor"
+/>
+<path
+  d="M18.6055 4.47197L19.5247 5.39121L17.8277 7.08827L16.9084 6.16903L18.6055 4.47197Z"
+  fill="currentColor"
+/>
+<path
+  d="M19.5332 18.6036L18.614 19.5228L16.9169 17.8258L17.8361 16.9066L19.5332 18.6036Z"
+  fill="currentColor"
+/>
+<path
+  d="M5.39844 19.5226L4.4792 18.6033L6.17626 16.9063L7.09549 17.8255L5.39844 19.5226Z"
+  fill="currentColor"
+/>
+<path d="M12.6555 19.5996H11.3555V21.9996H12.6555V19.5996Z" fill="currentColor" />
+</svg>

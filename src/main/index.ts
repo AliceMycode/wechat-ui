@@ -1,5 +1,5 @@
-// 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、shell（系统外壳）
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+// 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、nativeTheme（原生主题）、shell（系统外壳）
+import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
 // 用于生成设备唯一标识
 import { randomUUID } from 'node:crypto'
 // 用于读写设备标识文件
@@ -42,6 +42,13 @@ function registerIpcHandlers(): void {
     BrowserWindow.fromWebContents(event.sender)?.close()
   })
 
+  // 处理器：同步窗口的 DWM 亚克力明暗，返回实际解析结果（true = 深色）
+  // 浅色模式下必须把原生主题切成 light，Acrylic 才会以浅色绘制并透出背景
+  ipcMain.handle('theme:set-source', (_event, mode: 'system' | 'light' | 'dark'): boolean => {
+    nativeTheme.themeSource = mode
+    return nativeTheme.shouldUseDarkColors
+  })
+
   // 处理器：获取设备唯一标识
   // 持久化在主进程 userData 目录，清理渲染进程 storage 或切换 origin 都不会改变
   ipcMain.handle('device:get-id', async (): Promise<string> => {
@@ -65,6 +72,8 @@ function registerIpcHandlers(): void {
 
 // 创建主窗口并完成加载
 function createWindow(): void {
+  // 开发环境使用项目内的官方图标；打包后由可执行文件自带图标负责
+  const windowIcon = app.isPackaged ? undefined : join(__dirname, '../../resources/icon.png')
   // 实例化无边框主窗口，初始隐藏，等页面就绪后再显示，避免白屏闪烁
   const mainWindow = new BrowserWindow({
     // 窗口初始宽度（像素）
@@ -72,15 +81,21 @@ function createWindow(): void {
     // 窗口初始高度（像素）
     height: 680,
     // 窗口最小宽度，防止拖得太窄导致布局错乱
-    minWidth: 880,
+    minWidth: 424,
     // 窗口最小高度
-    minHeight: 560,
+    minHeight: 443,
+    // 窗口图标（任务栏 / Alt+Tab 显示）
+    icon: windowIcon,
     // 使用无边框模式，标题栏由渲染进程自绘（见 TitleBar 组件）
     frame: false,
     // 创建时不立即显示
     show: false,
-    // 窗口背景色，与页面底色一致，减少加载时的视觉突变
-    backgroundColor: '#f5f5f5',
+    // 窗口底色透明，让 Windows 11 系统 Acrylic 材质透过页面透明区域显示
+    // 注意不要同时设置 transparent: true：Electron 31 的透明窗口会丢失 WS_THICKFRAME，
+    // 导致无法拖拽边框缩放；只保留透明底色 + 背景材质即可透出 Acrylic 且窗口可缩放
+    backgroundColor: '#00000000',
+    // 系统绘制的亚克力背景（Windows 11 22H2+，其他平台自动忽略）
+    backgroundMaterial: 'acrylic',
     // 窗口的 Web 相关配置
     webPreferences: {
       // 指定预加载脚本路径，用于向渲染进程安全暴露 IPC 能力
