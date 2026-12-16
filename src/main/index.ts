@@ -77,9 +77,9 @@ function createWindow(): void {
   // 实例化无边框主窗口，初始隐藏，等页面就绪后再显示，避免白屏闪烁
   const mainWindow = new BrowserWindow({
     // 窗口初始宽度（像素）
-    width: 1152,
+    width: 1008,
     // 窗口初始高度（像素）
-    height: 816,
+    height: 735,
     // 窗口最小宽度，防止拖得太窄导致布局错乱
     minWidth: 424,
     // 窗口最小高度
