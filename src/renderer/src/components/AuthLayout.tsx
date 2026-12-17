@@ -1,5 +1,5 @@
 import { type JSX, type ReactNode } from 'react'
-import Icon from './Icon'
+import appIcon from '../../../../resources/icon.png'
 
 interface AuthLayoutProps {
   title: string
@@ -17,14 +17,7 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
         ].join(' ')}
       >
         <div>
-          <div
-            className={[
-              'flex h-16 w-16 items-center justify-center rounded-2xl',
-              'bg-[var(--wx-accent)] text-white shadow-sm'
-            ].join(' ')}
-          >
-            <Icon name="wechat-logo" size={38} />
-          </div>
+          <img src={appIcon} alt="微信" className="h-16 w-16 rounded-2xl shadow-sm" />
           <h1 className="mt-6 text-2xl font-semibold tracking-wide">微信</h1>
           <p className="mt-2 text-sm leading-6 text-[var(--wx-text-secondary)]">一个生活方式</p>
         </div>

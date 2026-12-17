@@ -15,6 +15,10 @@ module.exports = {
           'green-hover': '#06ad56',
           red: '#fa5151'
         }
+      },
+      // 默认间距刻度是 1(4px)、1.5(6px)，扩展 1.3 = 0.325rem(5.2px)
+      spacing: {
+        1.3: '0.325rem'
       }
     }
   },

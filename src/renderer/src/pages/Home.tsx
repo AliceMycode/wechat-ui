@@ -27,13 +27,8 @@ export default function Home(): JSX.Element {
   const initial = nickname.slice(0, 1)
 
   return (
-    <div className="flex h-full">
-      <nav
-        className={[
-          'flex w-16 flex-col items-center gap-2',
-          'bg-[var(--wx-sidebar)] py-1'
-        ].join(' ')}
-      >
+    <div className="flex h-full bg-[var(--wx-sidebar)]">
+      <nav className={['flex w-16 flex-col items-center gap-2', 'py-1'].join(' ')}>
         <div
           title={nickname}
           className={[
@@ -75,24 +70,29 @@ export default function Home(): JSX.Element {
 
       <aside
         className={[
-          'flex w-[260px] shrink-0 flex-col border-r',
-          'border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
+          'mb-1.3 flex w-[260px] shrink-0 flex-col overflow-hidden',
+          'rounded-l-md border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
         ].join(' ')}
       >
         <div className="bg-[var(--wx-search-bg)] p-3">
           <div
             className={[
-              'flex h-8 items-center gap-1.5 rounded-md bg-[var(--wx-search-input-bg)]',
+              'flex h-8 items-center justify-center gap-1.5 rounded-md bg-[var(--wx-search-input-bg)]',
               'px-3 text-xs text-[var(--wx-text-tertiary)]'
             ].join(' ')}
           >
-            <Icon name="search" size={14} />
+            <Icon name="search" size={17} />
             搜索
           </div>
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col bg-[var(--wx-panel)]">
+      <main
+        className={[
+          'mr-1.3 mb-1.3 flex min-w-0 flex-1 flex-col overflow-hidden rounded-r-md',
+          'bg-[var(--wx-panel)]'
+        ].join(' ')}
+      >
         <header
           className={[
             'flex h-14 items-center justify-between border-b',
@@ -108,7 +108,6 @@ export default function Home(): JSX.Element {
               'hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]'
             ].join(' ')}
           >
-            <Icon name="logout" size={14} />
             退出登录
           </button>
         </header>
@@ -120,14 +119,12 @@ export default function Home(): JSX.Element {
         >
           <div
             className={[
-              'flex h-16 w-16 items-center justify-center rounded-full',
-              'bg-[var(--wx-panel-muted)] text-[var(--wx-text-tertiary)]'
+              'flex h-25 w-25 items-center justify-center rounded-full',
+              'text-[var(--wx-logo)]'
             ].join(' ')}
           >
-            <Icon name="chat" size={30} />
+            <Icon name="wechat-logo" size={90} />
           </div>
-          <p className="text-sm text-[var(--wx-text-secondary)]">登录成功，聊天功能即将上线</p>
-          {user && <p className="text-xs text-[var(--wx-text-tertiary)]">用户 ID：{user.userId}</p>}
         </div>
       </main>
     </div>

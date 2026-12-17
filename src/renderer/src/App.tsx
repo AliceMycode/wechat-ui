@@ -1,7 +1,7 @@
 import { type JSX, useEffect } from 'react'
 import { HashRouter } from 'react-router-dom'
 
-import Icon from './components/Icon'
+import appIcon from '../../../resources/icon.png'
 import TitleBar from './components/TitleBar'
 import AppRoutes from './router'
 import { useAuthStore } from './stores/auth'
@@ -55,14 +55,7 @@ function BootScreen(): JSX.Element {
           'text-[var(--wx-text-secondary)]'
         ].join(' ')}
       >
-        <div
-          className={[
-            'flex h-14 w-14 items-center justify-center rounded-2xl',
-            'bg-[var(--wx-accent)] text-white'
-          ].join(' ')}
-        >
-          <Icon name="wechat-logo" size={32} />
-        </div>
+        <img src={appIcon} alt="微信" className="h-14 w-14 rounded-2xl shadow-sm" />
         <span className="text-sm">正在恢复登录状态…</span>
       </div>
     </div>

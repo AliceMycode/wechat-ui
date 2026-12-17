@@ -36,6 +36,8 @@
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;
+  /* 空会话页 Logo 色（取样自微信客户端） */
+  --wx-logo: #e1e1e1;
 }
 
 /* 深色配色按微信 4.2 客户端实测（切换 Acrylic 3 / None 1 区分层，并分别取激活/失焦态）：
@@ -68,6 +70,8 @@
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;
+  /* 空会话页 Logo 色（取样自微信客户端） */
+  --wx-logo: #353435;
 }
 
 html,

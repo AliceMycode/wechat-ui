@@ -6,7 +6,6 @@ import contacts from '../assets/icons/contacts.svg?react'
 import contactsActive from '../assets/icons/contacts-active.svg?react'
 import favorite from '../assets/icons/favorite.svg?react'
 import favoriteActive from '../assets/icons/favorite-active.svg?react'
-import logout from '../assets/icons/logout.svg?react'
 import maximize from '../assets/icons/maximize.svg?react'
 import menu from '../assets/icons/menu.svg?react'
 import minimize from '../assets/icons/minimize.svg?react'
@@ -29,7 +28,6 @@ const ICONS = {
   'contacts-active': contactsActive,
   favorite,
   'favorite-active': favoriteActive,
-  logout,
   maximize,
   menu,
   minimize,
