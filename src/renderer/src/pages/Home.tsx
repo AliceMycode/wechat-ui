@@ -28,7 +28,7 @@ export default function Home(): JSX.Element {
 
   return (
     <div className="flex h-full bg-[var(--wx-sidebar)]">
-      <nav className={['flex w-16 flex-col items-center gap-2', 'py-1'].join(' ')}>
+      <nav className={['flex w-16 flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}>
         <div
           title={nickname}
           className={[
@@ -50,19 +50,15 @@ export default function Home(): JSX.Element {
               aria-pressed={item.activeIcon ? isActive : undefined}
               onClick={item.activeIcon ? () => setActiveNav(item.label) : undefined}
               className={[
-                'flex h-10 w-10 items-center justify-center rounded-md',
+                'flex h-9 w-9 items-center justify-center rounded-md',
                 'transition-colors',
                 // 只有底部第一个图标参与 mt-auto，多个 auto 外边距会均分剩余高度
                 item.pinnedBottom && !NAV_ITEMS[index - 1]?.pinnedBottom ? 'mt-auto' : '',
-                isActive
-                  ? 'text-[var(--wx-sidebar-active)]'
-                  : [
-                      'text-[var(--wx-sidebar-text)]',
-                      'hover:bg-[var(--wx-sidebar-hover)] hover:text-[var(--wx-sidebar-text-hover)]'
-                    ].join(' ')
+                isActive ? 'text-[var(--wx-sidebar-active)]' : 'text-[var(--wx-sidebar-text)]',
+                'hover:bg-[var(--wx-sidebar-hover)]'
               ].join(' ')}
             >
-              <Icon name={isActive && item.activeIcon ? item.activeIcon : item.icon} size={25} />
+              <Icon name={isActive && item.activeIcon ? item.activeIcon : item.icon} size={24} />
             </button>
           )
         })}
@@ -74,17 +70,45 @@ export default function Home(): JSX.Element {
           'rounded-l-md border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
         ].join(' ')}
       >
-        <div className="bg-[var(--wx-search-bg)] p-3">
+        <div
+          className={[
+            'flex h-14 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',
+            'bg-[var(--wx-search-bg)] px-3'
+          ].join(' ')}
+        >
+          <button
+            type="button"
+            title="智能体"
+            aria-label="智能体"
+            className={[
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+              'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
+            ].join(' ')}
+          >
+            <Icon name="agent" size={20} />
+          </button>
           <div
             className={[
-              'flex h-8 items-center justify-center gap-1.5 rounded-md bg-[var(--wx-search-input-bg)]',
-              'px-3 text-xs text-[var(--wx-text-tertiary)]'
+              'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md',
+              'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
             ].join(' ')}
           >
             <Icon name="search" size={17} />
             搜索
           </div>
+          <button
+            type="button"
+            title="新建聊天"
+            aria-label="新建聊天"
+            className={[
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+              'text-[var(--wx-icon)] transition-colors hover:bg-[var(--wx-sidebar-hover)]'
+            ].join(' ')}
+          >
+            <Icon name="add-radius" size={20} />
+          </button>
         </div>
+        <div className="min-h-0 flex-1 overflow-y-auto"></div>
       </aside>
 
       <main

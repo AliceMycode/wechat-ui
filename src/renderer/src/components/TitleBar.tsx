@@ -22,7 +22,7 @@ function WindowButton({ label, onClick, danger, children }: WindowButtonProps): 
       style={noDragStyle}
       className={[
         'flex h-9 w-11 items-center justify-center',
-        'text-[var(--wx-text-secondary)] transition-colors',
+        'text-[var(--wx-icon)] transition-colors',
         danger ? 'hover:bg-[var(--wx-danger)] hover:text-white' : 'hover:bg-[var(--wx-hover)]'
       ].join(' ')}
     >

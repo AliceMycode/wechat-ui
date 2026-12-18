@@ -32,7 +32,7 @@ export default function ThemeToggle(): JSX.Element {
       onClick={() => setMode(next)}
       className={[
         'mx-1 flex h-7 w-7 items-center justify-center rounded',
-        'text-[var(--wx-text-secondary)] transition-colors',
+        'text-[var(--wx-icon)] transition-colors',
         'hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]'
       ].join(' ')}
     >

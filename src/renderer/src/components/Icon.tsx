@@ -1,4 +1,6 @@
 import type { ComponentType, JSX, SVGProps } from 'react'
+import addRadius from '../assets/icons/add-radius.svg?react'
+import agent from '../assets/icons/agent.svg?react'
 import chat from '../assets/icons/chat.svg?react'
 import chatActive from '../assets/icons/chat-active.svg?react'
 import close from '../assets/icons/close.svg?react'
@@ -21,6 +23,8 @@ import wechatLogo from '../assets/icons/wechat-logo.svg?react'
 
 // 图标名与 assets/icons/<name>.svg 一一对应；新增图标只需放入 svg 并在此登记
 const ICONS = {
+  'add-radius': addRadius,
+  agent,
   chat,
   'chat-active': chatActive,
   close,
