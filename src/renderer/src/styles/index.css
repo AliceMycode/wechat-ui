@@ -37,6 +37,16 @@
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;
+  /* 会话选中 / 聊天气泡 / 列表分隔线 / 滚动条（取样自微信 4.2 客户端截图） */
+  --wx-active: #15ac70;
+  --wx-bubble-self: #9df29f;
+  --wx-bubble-self-text: #161616;
+  --wx-bubble-other: #eeeef0;
+  --wx-bubble-other-text: #19191a;
+  --wx-list-divider: rgba(0, 0, 0, 0.06);
+  --wx-scrollbar: rgba(0, 0, 0, 0.2);
+  /* 资料页标签与副文案（取样自微信 4.2 客户端） */
+  --wx-profile-label: #9f9fa6;
   /* 空会话页 Logo 色（取样自微信客户端） */
   --wx-logo: #e1e1e1;
 }
@@ -72,6 +82,16 @@
   --wx-accent: #07c160;
   --wx-accent-hover: #06ad56;
   --wx-danger: #fa5151;
+  /* 会话选中 / 聊天气泡 / 列表分隔线 / 滚动条（取样自微信 4.2 客户端截图） */
+  --wx-active: #0da869;
+  --wx-bubble-self: #35d28d;
+  --wx-bubble-self-text: #161616;
+  --wx-bubble-other: #2f2f30;
+  --wx-bubble-other-text: #e1e1e5;
+  --wx-list-divider: rgba(255, 255, 255, 0.05);
+  --wx-scrollbar: rgba(255, 255, 255, 0.2);
+  /* 资料页标签与副文案（取样自微信 4.2 客户端） */
+  --wx-profile-label: #acacb3;
   /* 空会话页 Logo 色（取样自微信客户端） */
   --wx-logo: #353435;
 }
@@ -99,4 +119,15 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* 细滚动条：隐藏原生滚动条（不占布局宽度，避免是否出现滚动条导致内容抖动），
+   鼠标悬停在滚动区域时由 OverlayScrollbar 组件绘制圆角悬浮滑块 */
+.wx-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.wx-scroll::-webkit-scrollbar {
+  display: none;
 }

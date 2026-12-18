@@ -2,6 +2,7 @@ import { type JSX, useEffect } from 'react'
 import { HashRouter } from 'react-router-dom'
 
 import appIcon from '../../../resources/icon.png'
+import OverlayScrollbar from './components/OverlayScrollbar'
 import TitleBar from './components/TitleBar'
 import AppRoutes from './router'
 import { useAuthStore } from './stores/auth'
@@ -41,6 +42,7 @@ export default function App(): JSX.Element {
           {/* 无 token 时无需恢复登录态，直接进路由（会落到登录页）；有 token 才等待校验 */}
           {status === 'ready' || !token ? <AppRoutes /> : <BootScreen />}
         </main>
+        <OverlayScrollbar />
       </div>
     </HashRouter>
   )
