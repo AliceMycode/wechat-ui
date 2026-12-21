@@ -39,7 +39,9 @@ export default function OverlayScrollbar(): JSX.Element | null {
     /** 计算滚动区域的轨道长度与滑块高度（布局与拖动共用） */
     const trackMetrics = (el: HTMLElement): { rect: DOMRect; track: number; height: number } => {
       const rect = el.getBoundingClientRect()
+      // 轨道高度
       const track = rect.height - INSET * 2
+      // 滚动条高度
       const height = Math.max(
         MIN_THUMB_HEIGHT,
         Math.round((el.clientHeight / el.scrollHeight) * track)
@@ -57,17 +59,21 @@ export default function OverlayScrollbar(): JSX.Element | null {
         setThumb(null)
         return
       }
+      // +1 是为了容忍浏览器亚像素取整误差（比如 0.5px 的差异不应触发滚动条）。
       if (el.scrollHeight <= el.clientHeight + 1) {
         setThumb(null)
         return
       }
       const { rect, track, height } = trackMetrics(el)
       const maxScroll = el.scrollHeight - el.clientHeight
+      // 归一化到 [0, 1]，表示滚动进度
       const progress = maxScroll > 0 ? el.scrollTop / maxScroll : 0
+      // progress * (track - height)：把内容滚动的距离映射成滚动条再轨道移动的距离
       const top = rect.top + INSET + progress * (track - height)
       setThumb({
         top: Math.round(top),
         height,
+        // 视口宽度 - 容器右边缘到视口左边缘的距离
         right: Math.round(window.innerWidth - rect.right + 2)
       })
     }
