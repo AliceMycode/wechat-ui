@@ -1,30 +1,70 @@
-import { type JSX, useState } from 'react'
+import { type JSX, useEffect, useState } from 'react'
+import ChatWindow from '../components/chat/ChatWindow'
+import ConversationList from '../components/chat/ConversationList'
+import ContactList from '../components/contacts/ContactList'
+import ContactProfile from '../components/contacts/ContactProfile'
+import FriendRequestPanel from '../components/contacts/FriendRequestPanel'
 import Icon, { type IconName } from '../components/Icon'
 import { useAuthStore } from '../stores/auth'
+import { useChatStore } from '../stores/chat'
+
+type View = 'chat' | 'contacts'
 
 interface NavItem {
+  id: number
   label: string
+  view?: View
   pinnedBottom?: boolean
   icon: IconName
   activeIcon?: IconName
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: '聊天', icon: 'chat', activeIcon: 'chat-active' },
-  { label: '通讯录', icon: 'contacts', activeIcon: 'contacts-active' },
-  { label: '收藏', icon: 'favorite', activeIcon: 'favorite-active' },
-  { label: '朋友圈', icon: 'moments', activeIcon: 'moments-active' },
-  { label: '手机', pinnedBottom: true, icon: 'phone' },
-  { label: '设置', pinnedBottom: true, icon: 'menu' }
+  { id: 1, label: '聊天', view: 'chat', icon: 'chat', activeIcon: 'chat-active' },
+  { id: 2, label: '通讯录', view: 'contacts', icon: 'contacts', activeIcon: 'contacts-active' },
+  { id: 3, label: '收藏', icon: 'favorite', activeIcon: 'favorite-active' },
+  { id: 4, label: '朋友圈', icon: 'moments', activeIcon: 'moments-active' },
+  { id: 5, label: '手机', pinnedBottom: true, icon: 'phone' },
+  { id: 6, label: '设置', pinnedBottom: true, icon: 'menu' }
 ]
 
 export default function Home(): JSX.Element {
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
-  const [activeNav, setActiveNav] = useState('聊天')
+  const init = useChatStore((state) => state.init)
+  const reset = useChatStore((state) => state.reset)
+  const conversations = useChatStore((state) => state.conversations)
+  const requests = useChatStore((state) => state.requests)
+  const openChatWithFriend = useChatStore((state) => state.openChatWithFriend)
+
+  const [activeNav, setActiveNav] = useState(1)
+  const [view, setView] = useState<View>('chat')
+  const [showRequests, setShowRequests] = useState(false)
+  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null)
+
+  // 登录后初始化聊天模块；组件卸载（如退出登录）时清理，避免串号
+  useEffect(() => {
+    if (user) void init({ userId: user.userId, nickname: user.nickname })
+  }, [user, init])
+
+  useEffect(
+    () => () => {
+      reset()
+    },
+    [reset]
+  )
 
   const nickname = user?.nickname ?? '微信用户'
   const initial = nickname.slice(0, 1)
+  const unreadTotal = conversations.reduce((sum, item) => sum + item.unreadCount, 0)
+  const pendingRequests = requests.filter((item) => item.status === 'pending').length
+
+  const handleOpenChat = (userId: string): void => {
+    setActiveNav(1)
+    setView('chat')
+    setShowRequests(false)
+    void openChatWithFriend(userId)
+  }
 
   return (
     <div className="flex h-full bg-[var(--wx-sidebar)]">
@@ -39,16 +79,26 @@ export default function Home(): JSX.Element {
           {initial}
         </div>
         {NAV_ITEMS.map((item, index) => {
-          const isActive = activeNav === item.label
+          const isActive = activeNav === item.id
 
           return (
             <button
-              key={item.label}
+              key={item.id}
               type="button"
               title={item.label}
               aria-label={item.label}
               aria-pressed={item.activeIcon ? isActive : undefined}
-              onClick={item.activeIcon ? () => setActiveNav(item.label) : undefined}
+              onClick={
+                item.activeIcon
+                  ? () => {
+                      setActiveNav(item.id)
+                      if (item.view) {
+                        setView(item.view)
+                        setShowRequests(false)
+                      }
+                    }
+                  : undefined
+              }
               className={[
                 'flex h-9 w-9 items-center justify-center rounded-md',
                 'transition-colors',
@@ -58,10 +108,53 @@ export default function Home(): JSX.Element {
                 'hover:bg-[var(--wx-sidebar-hover)]'
               ].join(' ')}
             >
-              <Icon name={isActive && item.activeIcon ? item.activeIcon : item.icon} size={24} />
+              <span className="relative">
+                <Icon name={isActive && item.activeIcon ? item.activeIcon : item.icon} size={24} />
+                {item.view === 'chat' && unreadTotal > 0 && (
+                  <span
+                    className={[
+                      'absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px]',
+                      'items-center justify-center rounded-full bg-[var(--wx-danger)] px-1',
+                      'text-[11px] leading-none text-white'
+                    ].join(' ')}
+                  >
+                    <span className="block -translate-y-px">
+                      {unreadTotal > 99 ? '99+' : unreadTotal}
+                    </span>
+                  </span>
+                )}
+              </span>
             </button>
           )
         })}
+        <button
+          type="button"
+          title="退出登录"
+          aria-label="退出登录"
+          onClick={() => void logout()}
+          className={[
+            'flex h-9 w-9 items-center justify-center rounded-md',
+            'text-[var(--wx-sidebar-text)] transition-colors',
+            'hover:bg-[var(--wx-sidebar-hover)]'
+          ].join(' ')}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3.5v8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M6.4 6.9a7.5 7.5 0 1 0 11.2 0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
       </nav>
 
       <aside
@@ -108,7 +201,20 @@ export default function Home(): JSX.Element {
             <Icon name="add-radius" size={20} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto"></div>
+        <div className="flex min-h-0 flex-1 flex-col">
+          {view === 'chat' ? (
+            <ConversationList />
+          ) : (
+            <ContactList
+              selectedId={selectedFriendId}
+              onSelect={(userId) => {
+                setSelectedFriendId(userId)
+                setShowRequests(false)
+              }}
+              onOpenRequests={() => setShowRequests(true)}
+            />
+          )}
+        </div>
       </aside>
 
       <main
@@ -117,40 +223,40 @@ export default function Home(): JSX.Element {
           'bg-[var(--wx-panel)]'
         ].join(' ')}
       >
-        <header
-          className={[
-            'flex h-14 items-center justify-between border-b',
-            'border-[var(--wx-border)] px-6'
-          ].join(' ')}
-        >
-          <span className="truncate text-sm">你好，{nickname}</span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className={[
-              'flex items-center gap-1.5 rounded px-3 py-1.5 text-xs text-[var(--wx-text-secondary)]',
-              'hover:bg-[var(--wx-hover)] hover:text-[var(--wx-text)]'
-            ].join(' ')}
-          >
-            退出登录
-          </button>
-        </header>
-        <div
-          className={[
-            'flex flex-1 flex-col items-center justify-center gap-3',
-            'text-center'
-          ].join(' ')}
-        >
-          <div
-            className={[
-              'flex h-25 w-25 items-center justify-center rounded-full',
-              'text-[var(--wx-logo)]'
-            ].join(' ')}
-          >
-            <Icon name="wechat-logo" size={90} />
-          </div>
-        </div>
+        {view === 'chat' ? (
+          <ChatWindow />
+        ) : showRequests ? (
+          <FriendRequestPanel onOpenChat={handleOpenChat} />
+        ) : selectedFriendId ? (
+          <ContactProfile userId={selectedFriendId} onOpenChat={handleOpenChat} />
+        ) : (
+          <ContactsPlaceholder pendingCount={pendingRequests} />
+        )}
       </main>
+    </div>
+  )
+}
+
+function ContactsPlaceholder({ pendingCount }: { pendingCount: number }): JSX.Element {
+  return (
+    <div
+      className={[
+        'flex h-full flex-col items-center justify-center gap-3',
+        'bg-[var(--wx-panel)] text-center'
+      ].join(' ')}
+    >
+      <div
+        className={[
+          'flex h-16 w-16 items-center justify-center rounded-full',
+          'bg-[var(--wx-panel-2)] text-[var(--wx-text-tertiary)]'
+        ].join(' ')}
+      >
+        <Icon name="contacts" size={30} />
+      </div>
+      <p className="text-sm text-[var(--wx-text-secondary)]">选择联系人查看资料或发消息</p>
+      <p className="text-xs text-[var(--wx-text-tertiary)]">
+        {pendingCount > 0 ? `还有 ${pendingCount} 条好友申请待处理` : '暂无待处理的好友申请'}
+      </p>
     </div>
   )
 }
