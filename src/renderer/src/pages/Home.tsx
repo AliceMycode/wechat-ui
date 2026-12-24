@@ -1,4 +1,10 @@
-import { type JSX, useEffect, useState } from 'react'
+import {
+  type JSX,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
 import ChatWindow from '../components/chat/ChatWindow'
 import ConversationList from '../components/chat/ConversationList'
 import ContactList from '../components/contacts/ContactList'
@@ -18,6 +24,11 @@ interface NavItem {
   icon: IconName
   activeIcon?: IconName
 }
+
+/** 会话列表（侧栏）宽度范围与默认值（像素） */
+const SIDEBAR_MIN_WIDTH = 200
+const SIDEBAR_MAX_WIDTH = 420
+const SIDEBAR_DEFAULT_WIDTH = 260
 
 const NAV_ITEMS: NavItem[] = [
   { id: 1, label: '聊天', view: 'chat', icon: 'chat', activeIcon: 'chat-active' },
@@ -41,6 +52,33 @@ export default function Home(): JSX.Element {
   const [view, setView] = useState<View>('chat')
   const [showRequests, setShowRequests] = useState(false)
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null)
+  const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH)
+  const sidebarDragRef = useRef<{ startX: number; startWidth: number } | null>(null)
+
+  const onSidebarResizeStart = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    // event.button=0代表按下的是左键，1表示按下的是右键
+    if (event.button !== 0) return
+    // 阻止浏览器对该按下的默认行为（例如开始选中文本、触发图片拖拽、弹出上下文菜单等），避免刚按住拖拽条时界面出现选中或拖拽残影
+    event.preventDefault()
+    // 本次指针交互的唯一编号，设置的目的是：即使鼠标离开拖拽条甚至是窗口后续事件（pointermove、pointerup）路由到拖拽条
+    event.currentTarget.setPointerCapture(event.pointerId)
+    // 记录本次拖拽的起点
+    sidebarDragRef.current = { startX: event.clientX, startWidth: sidebarWidth }
+  }
+
+  const onSidebarResizeMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    const drag = sidebarDragRef.current
+    if (!drag) return
+    const next = drag.startWidth + event.clientX - drag.startX
+    setSidebarWidth(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, next)))
+  }
+
+  const onSidebarResizeEnd = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    sidebarDragRef.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
 
   // 登录后初始化聊天模块；组件卸载（如退出登录）时清理，避免串号
   useEffect(() => {
@@ -158,11 +196,23 @@ export default function Home(): JSX.Element {
       </nav>
 
       <aside
+        style={{ width: sidebarWidth }}
         className={[
-          'mb-1.3 flex w-[260px] shrink-0 flex-col overflow-hidden',
+          'relative mb-1.3 flex shrink-0 flex-col overflow-hidden',
           'rounded-l-md border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
         ].join(' ')}
       >
+        {/* 右边缘拖拽条：按住左右拖动调整会话列表宽度 */}
+        <div
+          onPointerDown={onSidebarResizeStart}
+          onPointerMove={onSidebarResizeMove}
+          onPointerUp={onSidebarResizeEnd}
+          onPointerCancel={onSidebarResizeEnd}
+          className={[
+            'absolute inset-y-0 right-0 z-10 w-1',
+            'cursor-col-resize select-none'
+          ].join(' ')}
+        />
         <div
           className={[
             'flex h-14 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',

@@ -2,12 +2,18 @@ import {
   type ChangeEvent,
   type JSX,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
   useRef,
   useState
 } from 'react'
 import { useChatStore } from '../../stores/chat'
+
+/** 输入框高度范围与默认值（像素） */
+const INPUT_MIN_HEIGHT = 100
+const INPUT_MAX_HEIGHT = 400
+const INPUT_DEFAULT_HEIGHT = 190
 
 interface ToolbarButtonProps {
   label: string
@@ -38,8 +44,32 @@ export default function MessageInput(): JSX.Element {
   const sendFiles = useChatStore((state) => state.sendFiles)
   const setDraft = useChatStore((state) => state.setDraft)
   const [text, setText] = useState('')
+  const [inputHeight, setInputHeight] = useState(INPUT_DEFAULT_HEIGHT)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const resizeDragRef = useRef<{ startY: number; startHeight: number } | null>(null)
+
+  const onResizeStart = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    resizeDragRef.current = { startY: event.clientY, startHeight: inputHeight }
+  }
+
+  const onResizeMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    const drag = resizeDragRef.current
+    if (!drag) return
+    // 向上拖（clientY 变小）输入框变高，向下拖变矮
+    const next = drag.startHeight + (drag.startY - event.clientY)
+    setInputHeight(Math.min(INPUT_MAX_HEIGHT, Math.max(INPUT_MIN_HEIGHT, next)))
+  }
+
+  const onResizeEnd = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    resizeDragRef.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
 
   // 切换会话时恢复该会话的草稿
   useEffect(() => {
@@ -79,10 +109,22 @@ export default function MessageInput(): JSX.Element {
   const canSend = activeId !== null && text.trim().length > 0
 
   return (
-    <div className="shrink-0 px-3 pb-3 pt-1">
+    <div className="relative shrink-0 px-2 pb-2 pt-0">
+      {/* 顶边拖拽条：按住上下拖动调整输入框高度 */}
       <div
+        onPointerDown={onResizeStart}
+        onPointerMove={onResizeMove}
+        onPointerUp={onResizeEnd}
+        onPointerCancel={onResizeEnd}
         className={[
-          'flex h-[190px] flex-col overflow-hidden rounded-lg border',
+          'absolute inset-x-3 top-1 z-10 h-1 -translate-y-1/2',
+          'cursor-row-resize select-none'
+        ].join(' ')}
+      />
+      <div
+        style={{ height: inputHeight }}
+        className={[
+          'flex flex-col overflow-hidden rounded-lg border-2',
           'border-[var(--wx-border)]'
         ].join(' ')}
       >
@@ -93,7 +135,7 @@ export default function MessageInput(): JSX.Element {
           placeholder={activeId ? '' : '请选择一个会话'}
           disabled={!activeId}
           className={[
-            'wx-scroll min-h-0 flex-1 resize-none border-0 bg-transparent px-3 pt-3',
+            'wx-scroll min-h-0 flex-1 resize-none border-0 bg-transparent px-3 pt-2',
             'text-sm leading-6 text-[var(--wx-text)] outline-none',
             'placeholder:text-[var(--wx-text-tertiary)]'
           ].join(' ')}
