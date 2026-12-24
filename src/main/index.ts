@@ -1,11 +1,43 @@
-// 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、nativeTheme（原生主题）、shell（系统外壳）
-import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
+// 从 electron 主进程模块导入：app（应用生命周期）、BrowserWindow（窗口）、ipcMain（IPC 服务端）、nativeTheme（原生主题）、screen（屏幕信息）、shell（系统外壳）
+import { app, BrowserWindow, ipcMain, nativeTheme, screen, shell } from 'electron'
 // 用于生成设备唯一标识
 import { randomUUID } from 'node:crypto'
 // 用于读写设备标识文件
 import { readFile, writeFile } from 'node:fs/promises'
 // 从 Node.js 标准库导入路径拼接工具
 import { join } from 'path'
+
+// 窗口初始尺寸相对屏幕工作区的比例：以 1920×1080 屏幕上微信的 1008×735 为基准
+// （1080p 屏幕去掉任务栏后的工作区高度约 1040，735/1040 ≈ 0.707）
+const WINDOW_WIDTH_RATIO = 1008 / 1920
+const WINDOW_HEIGHT_RATIO = 735 / 1040
+// 初始窗口尺寸上下限（像素），避免小屏过窄或大屏过度拉伸
+const INITIAL_MIN_WIDTH = 720
+const INITIAL_MIN_HEIGHT = 520
+const INITIAL_MAX_WIDTH = 1280
+const INITIAL_MAX_HEIGHT = 900
+
+// 按当前主屏工作区大小计算窗口初始尺寸（screen 只能在 app ready 之后调用）
+function getInitialWindowSize(): { width: number; height: number } {
+  // 工作区尺寸为 DIP（自动跟随系统缩放），且不含任务栏
+  const { width: areaWidth, height: areaHeight } = screen.getPrimaryDisplay().workAreaSize
+  // 按比例缩放后夹在上下限内，且不超过工作区可用区域
+  const width = Math.min(
+    areaWidth,
+    Math.max(
+      INITIAL_MIN_WIDTH,
+      Math.min(INITIAL_MAX_WIDTH, Math.round(areaWidth * WINDOW_WIDTH_RATIO))
+    )
+  )
+  const height = Math.min(
+    areaHeight,
+    Math.max(
+      INITIAL_MIN_HEIGHT,
+      Math.min(INITIAL_MAX_HEIGHT, Math.round(areaHeight * WINDOW_HEIGHT_RATIO))
+    )
+  )
+  return { width, height }
+}
 
 // 注册所有 IPC 处理器，供渲染进程通过 preload 暴露的 window.api 调用
 function registerIpcHandlers(): void {
@@ -74,12 +106,14 @@ function registerIpcHandlers(): void {
 function createWindow(): void {
   // 开发环境使用项目内的官方图标；打包后由可执行文件自带图标负责
   const windowIcon = app.isPackaged ? undefined : join(__dirname, '../../resources/icon.png')
+  // 按当前屏幕工作区计算窗口初始宽高
+  const { width, height } = getInitialWindowSize()
   // 实例化无边框主窗口，初始隐藏，等页面就绪后再显示，避免白屏闪烁
   const mainWindow = new BrowserWindow({
     // 窗口初始宽度（像素）
-    width: 1008,
+    width,
     // 窗口初始高度（像素）
-    height: 735,
+    height,
     // 窗口最小宽度，防止拖得太窄导致布局错乱
     minWidth: 424,
     // 窗口最小高度
