@@ -6,14 +6,9 @@ import Avatar from './Avatar'
 interface ConversationListProps {
   /** 侧栏很窄时使用简化空状态文案 */
   compact?: boolean
-  /** 是否显示会话时间：宽度不足时隐藏，把空间让给标题 */
-  showTime?: boolean
 }
 
-export default function ConversationList({
-  compact = false,
-  showTime = true
-}: ConversationListProps): JSX.Element {
+export default function ConversationList({ compact = false }: ConversationListProps): JSX.Element {
   const conversations = useChatStore((state) => state.conversations)
   const activeId = useChatStore((state) => state.activeId)
   const setActive = useChatStore((state) => state.setActive)
@@ -85,16 +80,14 @@ export default function ConversationList({
                 >
                   {conversation.title}
                 </span>
-                {showTime && (
-                  <span
-                    className={[
-                      'shrink-0 text-[11px]',
-                      active ? 'text-white/80' : 'text-[var(--wx-text-tertiary)]'
-                    ].join(' ')}
-                  >
-                    {formatConversationTime(conversation.lastMessageTime)}
-                  </span>
-                )}
+                <span
+                  className={[
+                    'truncate text-[11px]',
+                    active ? 'text-white/80' : 'text-[var(--wx-text-tertiary)]'
+                  ].join(' ')}
+                >
+                  {formatConversationTime(conversation.lastMessageTime)}
+                </span>
               </div>
               <p
                 className={[
