@@ -10,12 +10,14 @@ import { join } from 'path'
 // 窗口初始尺寸相对屏幕工作区的比例：以 1920×1080 屏幕上微信的 1008×735 为基准
 // （1080p 屏幕去掉任务栏后的工作区高度约 1040，735/1040 ≈ 0.707）
 const WINDOW_WIDTH_RATIO = 1008 / 1920
-const WINDOW_HEIGHT_RATIO = 735 / 1040
+const WINDOW_HEIGHT_RATIO = 735 / 1032
 // 初始窗口尺寸上下限（像素），避免小屏过窄或大屏过度拉伸
 const INITIAL_MIN_WIDTH = 720
 const INITIAL_MIN_HEIGHT = 520
 const INITIAL_MAX_WIDTH = 1280
 const INITIAL_MAX_HEIGHT = 900
+// 窗口手动缩小的最小宽度（导航栏 60 + 侧栏最小 60 + 聊天区最小 364 + 聊天区右边距 5.2，向上取整）
+const MIN_WINDOW_WIDTH = 490
 
 // 按当前主屏工作区大小计算窗口初始尺寸（screen 只能在 app ready 之后调用）
 function getInitialWindowSize(): { width: number; height: number } {
@@ -74,6 +76,23 @@ function registerIpcHandlers(): void {
     BrowserWindow.fromWebContents(event.sender)?.close()
   })
 
+  // 处理器：调整窗口宽度（拖拽会话列表拖拽条超出极限时仍继续拖，推拉主窗口）
+  ipcMain.handle('window:set-width', (event, rawWidth: number): void => {
+    // 根据触发事件找到所属窗口
+    const target = BrowserWindow.fromWebContents(event.sender)
+    // 找不到窗口、已最大化（应保持最大化）或参数非法时忽略
+    if (!target || target.isMaximized() || !Number.isFinite(rawWidth)) {
+      return
+    }
+    // 当前窗口边界与所在屏幕的工作区
+    const bounds = target.getBounds()
+    const { workArea } = screen.getDisplayMatching(bounds)
+    // 窗口左边固定不动，宽度最多延伸到工作区右边缘（贴边后继续拖无效，不向左扩展）
+    const maxWidth = workArea.x + workArea.width - bounds.x
+    const width = Math.max(MIN_WINDOW_WIDTH, Math.min(Math.round(rawWidth), maxWidth))
+    target.setBounds({ x: bounds.x, y: bounds.y, width, height: bounds.height })
+  })
+
   // 处理器：同步窗口的 DWM 亚克力明暗，返回实际解析结果（true = 深色）
   // 浅色模式下必须把原生主题切成 light，Acrylic 才会以浅色绘制并透出背景
   ipcMain.handle('theme:set-source', (_event, mode: 'system' | 'light' | 'dark'): boolean => {
@@ -115,9 +134,9 @@ function createWindow(): void {
     // 窗口初始高度（像素）
     height,
     // 窗口最小宽度，防止拖得太窄导致布局错乱
-    minWidth: 424,
+    minWidth: MIN_WINDOW_WIDTH,
     // 窗口最小高度
-    minHeight: 443,
+    minHeight: 444,
     // 窗口图标（任务栏 / Alt+Tab 显示）
     icon: windowIcon,
     // 使用无边框模式，标题栏由渲染进程自绘（见 TitleBar 组件）
