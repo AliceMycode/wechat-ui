@@ -25,10 +25,47 @@ interface NavItem {
   activeIcon?: IconName
 }
 
-/** 会话列表（侧栏）宽度范围与默认值（像素） */
-const SIDEBAR_MIN_WIDTH = 200
-const SIDEBAR_MAX_WIDTH = 420
+/** 导航栏宽度、侧栏最小宽度、侧栏隐藏时间的阈值、聊天区域最小宽度、侧栏默认宽度（像素） */
+const NAV_WIDTH = 60
+const SIDEBAR_MIN_WIDTH = 60
+const CHAT_MIN_WIDTH = 364
 const SIDEBAR_DEFAULT_WIDTH = 260
+/** 聊天区域右侧间距（对应 main 的 mr-1.3 = 0.325rem = 5.2px） */
+const CHAT_RIGHT_GAP = 5.2
+/** 侧栏搜索区按宽度切换布局的断点（像素） */
+const SEARCH_ONLY_MAX_WIDTH = 86
+const SEARCH_ADD_MAX_WIDTH = 117
+const SEARCH_THREE_MAX_WIDTH = 221
+
+type SearchAreaMode = 'search' | 'search-add' | 'three-icons' | 'full'
+
+function getSearchAreaMode(sidebarWidth: number): SearchAreaMode {
+  if (sidebarWidth <= SEARCH_ONLY_MAX_WIDTH) return 'search'
+  if (sidebarWidth <= SEARCH_ADD_MAX_WIDTH) return 'search-add'
+  if (sidebarWidth <= SEARCH_THREE_MAX_WIDTH) return 'three-icons'
+  return 'full'
+}
+
+interface SidebarIconButtonProps {
+  label: string
+  children: JSX.Element
+}
+
+function SidebarIconButton({ label, children }: SidebarIconButtonProps): JSX.Element {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      className={[
+        'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
+        'text-[var(--wx-icon)] transition-colors hover:bg-[var(--wx-sidebar-hover)]'
+      ].join(' ')}
+    >
+      {children}
+    </button>
+  )
+}
 
 const NAV_ITEMS: NavItem[] = [
   { id: 1, label: '聊天', view: 'chat', icon: 'chat', activeIcon: 'chat-active' },
@@ -53,7 +90,35 @@ export default function Home(): JSX.Element {
   const [showRequests, setShowRequests] = useState(false)
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH)
-  const sidebarDragRef = useRef<{ startX: number; startWidth: number } | null>(null)
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth)
+  const sidebarDragRef = useRef<{
+    startX: number // 按下位置
+    startWidth: number // 按下时侧栏宽度
+    maxWindowWidth: number // 本次拖拽中窗口已撑到的最大宽度
+    lastWindowWidth: number // 上次通知主进程的宽度
+  } | null>(null)
+
+  // 拖动窗口边缘/四角改变窗口宽度时，侧栏在不超过已记录宽度的前提下随可用空间收缩或恢复
+  useEffect(() => {
+    const onResize = (): void => setWindowWidth(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // 当前窗口宽度下侧栏实际显示宽度：给聊天区（含右侧间距）留出最小宽度。
+  // sidebarWidth 始终保存用户偏好的宽度：窗口压窄时只压缩实际显示宽度，反向拉宽时自动恢复到被压缩前的宽度
+  const maxVisibleSidebarWidth = Math.max(
+    SIDEBAR_MIN_WIDTH,
+    Math.floor(windowWidth - NAV_WIDTH - CHAT_MIN_WIDTH - CHAT_RIGHT_GAP)
+  )
+  const visibleSidebarWidth = Math.min(sidebarWidth, maxVisibleSidebarWidth)
+
+  // 通讯录侧栏到最小宽度（60px）时切换为紧凑对齐（字母、头像居中）
+  const isCompactSidebar = visibleSidebarWidth <= SIDEBAR_MIN_WIDTH
+  // 会话列表宽度超过第一档断点（86px）即恢复显示右侧内容，与搜索区断点对齐
+  const isConversationCompact = visibleSidebarWidth <= SEARCH_ONLY_MAX_WIDTH
+  // 搜索区按侧栏宽度切换显示内容
+  const searchAreaMode = getSearchAreaMode(visibleSidebarWidth)
 
   const onSidebarResizeStart = (event: ReactPointerEvent<HTMLDivElement>): void => {
     // event.button=0代表按下的是左键，1表示按下的是右键
@@ -62,15 +127,46 @@ export default function Home(): JSX.Element {
     event.preventDefault()
     // 本次指针交互的唯一编号，设置的目的是：即使鼠标离开拖拽条甚至是窗口后续事件（pointermove、pointerup）路由到拖拽条
     event.currentTarget.setPointerCapture(event.pointerId)
-    // 记录本次拖拽的起点
-    sidebarDragRef.current = { startX: event.clientX, startWidth: sidebarWidth }
+    // 记录本次拖拽的起点（窗口宽度只增不减，记录本次拖拽内已撑到的最大宽度）
+    const startWindowWidth = window.outerWidth
+    sidebarDragRef.current = {
+      startX: event.clientX,
+      startWidth: visibleSidebarWidth,
+      maxWindowWidth: startWindowWidth,
+      lastWindowWidth: startWindowWidth
+    }
   }
-
+  // 1. 侧栏想拖多宽就多宽，如果当前窗口装不下，就把整个窗口往右撑宽，直到顶到屏幕右边缘；
+  // 2. 窗口在一次拖拽过程中只增不减：窗口被撑大后，再把侧栏往回拖，窗口不会跟着缩回去，只会让聊天区变宽。
   const onSidebarResizeMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
     const drag = sidebarDragRef.current
     if (!drag) return
-    const next = drag.startWidth + event.clientX - drag.startX
-    setSidebarWidth(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, next)))
+    // 按指针位移计算侧栏目标宽度
+    const rawWidth = drag.startWidth + event.clientX - drag.startX
+    // 保证聊天区域（含右侧间距）不小于最小宽度时，窗口需要的最小宽度
+    const requiredWindowWidth = Math.round(NAV_WIDTH + rawWidth + CHAT_MIN_WIDTH + CHAT_RIGHT_GAP)
+    // 窗口只能向右扩展到屏幕右边界：可扩展到的最大宽度 = 屏幕可用宽度 - 窗口左边坐标
+    const maxWindowWidthByScreen = Math.max(
+      drag.maxWindowWidth,
+      window.screen.availWidth - window.screenX
+    )
+    const targetWindowWidth = Math.min(
+      maxWindowWidthByScreen,
+      Math.max(drag.maxWindowWidth, requiredWindowWidth)
+    )
+    // 窗口只增不减：反向拖回时保持已经撑开的宽度
+    drag.maxWindowWidth = targetWindowWidth
+    if (targetWindowWidth !== drag.lastWindowWidth) {
+      drag.lastWindowWidth = targetWindowWidth
+      void window.api.setWindowWidth(targetWindowWidth)
+    }
+    // 侧栏在当前窗口内可拖动的最大宽度 = 窗口宽度 - 导航栏 - 聊天区最小宽度 - 右侧间距
+    const maxSidebarWidth = Math.max(
+      SIDEBAR_MIN_WIDTH,
+      Math.floor(targetWindowWidth - NAV_WIDTH - CHAT_MIN_WIDTH - CHAT_RIGHT_GAP)
+    )
+    const nextSidebarWidth = Math.min(maxSidebarWidth, Math.max(SIDEBAR_MIN_WIDTH, rawWidth))
+    setSidebarWidth(nextSidebarWidth)
   }
 
   const onSidebarResizeEnd = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -106,7 +202,7 @@ export default function Home(): JSX.Element {
 
   return (
     <div className="flex h-full bg-[var(--wx-sidebar)]">
-      <nav className={['flex w-16 flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}>
+      <nav className={['flex w-[60px] flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}>
         <div
           title={nickname}
           className={[
@@ -195,94 +291,151 @@ export default function Home(): JSX.Element {
         </button>
       </nav>
 
-      <aside
-        style={{ width: sidebarWidth }}
-        className={[
-          'relative mb-1.3 flex shrink-0 flex-col overflow-hidden',
-          'rounded-l-md border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
-        ].join(' ')}
-      >
-        {/* 右边缘拖拽条：按住左右拖动调整会话列表宽度 */}
-        <div
-          onPointerDown={onSidebarResizeStart}
-          onPointerMove={onSidebarResizeMove}
-          onPointerUp={onSidebarResizeEnd}
-          onPointerCancel={onSidebarResizeEnd}
+      <div className="flex min-w-0 flex-1 overflow-hidden">
+        <aside
+          style={{ width: visibleSidebarWidth }}
           className={[
-            'absolute inset-y-0 right-0 z-10 w-1',
-            'cursor-col-resize select-none'
-          ].join(' ')}
-        />
-        <div
-          className={[
-            'flex h-14 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',
-            'bg-[var(--wx-search-bg)] px-3'
+            'relative mb-1.3 flex shrink-0 flex-col overflow-hidden',
+            'rounded-l-md border-[var(--wx-border)] bg-[var(--wx-panel-2)]'
           ].join(' ')}
         >
-          <button
-            type="button"
-            title="智能体"
-            aria-label="智能体"
-            className={[
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
-              'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
-            ].join(' ')}
-          >
-            <Icon name="agent" size={20} />
-          </button>
+          {/* 右边缘拖拽条：按住左右拖动调整会话/好友列表宽度 */}
           <div
+            onPointerDown={onSidebarResizeStart}
+            onPointerMove={onSidebarResizeMove}
+            onPointerUp={onSidebarResizeEnd}
+            onPointerCancel={onSidebarResizeEnd}
             className={[
-              'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md',
-              'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
+              'absolute inset-y-0 right-0 z-10 w-1',
+              'cursor-col-resize select-none'
             ].join(' ')}
-          >
-            <Icon name="search" size={17} />
-            搜索
-          </div>
-          <button
-            type="button"
-            title="新建聊天"
-            aria-label="新建聊天"
-            className={[
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
-              'text-[var(--wx-icon)] transition-colors hover:bg-[var(--wx-sidebar-hover)]'
-            ].join(' ')}
-          >
-            <Icon name="add-radius" size={20} />
-          </button>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col">
-          {view === 'chat' ? (
-            <ConversationList />
-          ) : (
-            <ContactList
-              selectedId={selectedFriendId}
-              onSelect={(userId) => {
-                setSelectedFriendId(userId)
-                setShowRequests(false)
-              }}
-              onOpenRequests={() => setShowRequests(true)}
-            />
+          />
+          {searchAreaMode === 'search' && (
+            <div
+              className={[
+                'flex h-12 shrink-0 items-center justify-center',
+                'bg-[var(--wx-search-bg)]'
+              ].join(' ')}
+            >
+              <SidebarIconButton label="搜索">
+                <Icon name="search" size={21} />
+              </SidebarIconButton>
+            </div>
           )}
-        </div>
-      </aside>
 
-      <main
-        className={[
-          'mr-1.3 mb-1.3 flex min-w-0 flex-1 flex-col overflow-hidden rounded-r-md',
-          'bg-[var(--wx-panel)]'
-        ].join(' ')}
-      >
-        {view === 'chat' ? (
-          <ChatWindow />
-        ) : showRequests ? (
-          <FriendRequestPanel onOpenChat={handleOpenChat} />
-        ) : selectedFriendId ? (
-          <ContactProfile userId={selectedFriendId} onOpenChat={handleOpenChat} />
-        ) : (
-          <ContactsPlaceholder pendingCount={pendingRequests} />
-        )}
-      </main>
+          {searchAreaMode === 'search-add' && (
+            <div
+              className={[
+                'flex h-12 shrink-0 items-center justify-end gap-1',
+                'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
+              ].join(' ')}
+            >
+              <SidebarIconButton label="搜索">
+                <Icon name="search" size={20} />
+              </SidebarIconButton>
+              <SidebarIconButton label="新建聊天">
+                <Icon name="add-radius" size={20} />
+              </SidebarIconButton>
+            </div>
+          )}
+
+          {searchAreaMode === 'three-icons' && (
+            <div
+              className={[
+                'flex h-12 shrink-0 items-center justify-between gap-1',
+                'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
+              ].join(' ')}
+            >
+              <button
+                type="button"
+                title="智能体"
+                aria-label="智能体"
+                className={[
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+                  'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
+                ].join(' ')}
+              >
+                <Icon name="agent" size={20} />
+              </button>
+              <div className="flex items-center gap-0.5">
+                <SidebarIconButton label="搜索">
+                  <Icon name="search" size={20} />
+                </SidebarIconButton>
+                <SidebarIconButton label="新建聊天">
+                  <Icon name="add-radius" size={20} />
+                </SidebarIconButton>
+              </div>
+            </div>
+          )}
+
+          {searchAreaMode === 'full' && (
+            <div
+              className={[
+                'flex h-12 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',
+                'bg-[var(--wx-search-bg)] px-3'
+              ].join(' ')}
+            >
+              <button
+                type="button"
+                title="智能体"
+                aria-label="智能体"
+                className={[
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+                  'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
+                ].join(' ')}
+              >
+                <Icon name="agent" size={20} />
+              </button>
+              <div
+                className={[
+                  'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
+                  'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
+                ].join(' ')}
+              >
+                <div className="mt-0.5">
+                  <Icon name="search" size={17} />
+                </div>
+                搜索
+              </div>
+              <SidebarIconButton label="新建聊天">
+                <Icon name="add-radius" size={20} />
+              </SidebarIconButton>
+            </div>
+          )}
+          <div className="flex min-h-0 flex-1 flex-col">
+            {view === 'chat' ? (
+              <ConversationList compact={isConversationCompact} />
+            ) : (
+              <ContactList
+                compact={isCompactSidebar}
+                selectedId={selectedFriendId}
+                onSelect={(userId) => {
+                  setSelectedFriendId(userId)
+                  setShowRequests(false)
+                }}
+                onOpenRequests={() => setShowRequests(true)}
+              />
+            )}
+          </div>
+        </aside>
+
+        <main
+          className={[
+            'mr-1.3 mb-1.3 flex min-w-[364px] flex-1 flex-col overflow-hidden',
+            'rounded-r-md bg-[var(--wx-panel)]'
+          ].join(' ')}
+        >
+          {view === 'chat' ? (
+            <ChatWindow />
+          ) : showRequests ? (
+            <FriendRequestPanel onOpenChat={handleOpenChat} />
+          ) : selectedFriendId ? (
+            <ContactProfile userId={selectedFriendId} onOpenChat={handleOpenChat} />
+          ) : (
+            <ContactsPlaceholder pendingCount={pendingRequests} />
+          )}
+        </main>
+      </div>
     </div>
   )
 }
