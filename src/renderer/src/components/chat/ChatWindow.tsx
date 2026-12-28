@@ -10,6 +10,15 @@ interface HeaderButtonProps {
   children: JSX.Element
 }
 
+// 1. 不写依赖数组：挂载 + 每次重新渲染后都执行
+// useEffect(() => { ... })
+
+// 2. 空数组：只在挂载时执行一次
+// useEffect(() => { ... }, [])
+
+// 3. 有依赖数组：挂载时执行一次，之后只有依赖里的值变化时才再执行
+// useEffect(() => { ... }, [activeId, messageCount])
+
 function HeaderButton({ label, children }: HeaderButtonProps): JSX.Element {
   return (
     <button
@@ -45,6 +54,19 @@ export default function ChatWindow(): JSX.Element {
     if (!element || !stickToBottomRef.current) return
     element.scrollTop = element.scrollHeight
   }, [activeId, messageCount])
+
+  // 聊天记录区高度变化（上下拖拽输入框、缩放窗口）时，若原本停在底部则保持贴底
+  useEffect(() => {
+    const element = listRef.current
+    if (!element) return
+    const observer = new ResizeObserver(() => {
+      if (stickToBottomRef.current) {
+        element.scrollTop = element.scrollHeight
+      }
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [conversation?.id])
 
   const onScroll = (): void => {
     const element = listRef.current
@@ -110,35 +132,38 @@ export default function ChatWindow(): JSX.Element {
       <div
         ref={listRef}
         onScroll={onScroll}
-        className="wx-scroll min-h-0 flex-1 overflow-y-auto px-5 py-3"
+        className="wx-scroll min-h-0 flex-1 overflow-y-auto px-5"
       >
-        {loading && (
-          <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
-            正在加载消息…
-          </div>
-        )}
+        {/* 上下内边距放在内层，窗口很矮时消息区可收缩到 0，不挤压输入框 */}
+        <div className="py-3">
+          {loading && (
+            <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
+              正在加载消息…
+            </div>
+          )}
 
-        {!loading && messages && messages.length === 0 && (
-          <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
-            还没有消息，发一条打个招呼吧
-          </div>
-        )}
+          {!loading && messages && messages.length === 0 && (
+            <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
+              还没有消息，发一条打个招呼吧
+            </div>
+          )}
 
-        {messages?.map((message, index) => {
-          const previous = index > 0 ? messages[index - 1] : null
-          return (
-            <Fragment key={message.id}>
-              {shouldShowTimeLabel(previous?.createdAt ?? null, message.createdAt) && (
-                <div className="my-3 text-center text-xs text-[var(--wx-text-secondary)]">
-                  {formatMessageTime(message.createdAt)}
+          {messages?.map((message, index) => {
+            const previous = index > 0 ? messages[index - 1] : null
+            return (
+              <Fragment key={message.id}>
+                {shouldShowTimeLabel(previous?.createdAt ?? null, message.createdAt) && (
+                  <div className="my-3 text-center text-xs text-[var(--wx-text-secondary)]">
+                    {formatMessageTime(message.createdAt)}
+                  </div>
+                )}
+                <div className="mb-3">
+                  <MessageBubble message={message} onPreviewImage={(url) => setPreviewUrl(url)} />
                 </div>
-              )}
-              <div className="mb-3">
-                <MessageBubble message={message} onPreviewImage={(url) => setPreviewUrl(url)} />
-              </div>
-            </Fragment>
-          )
-        })}
+              </Fragment>
+            )
+          })}
+        </div>
       </div>
 
       <MessageInput />

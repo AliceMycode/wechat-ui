@@ -3,12 +3,30 @@ import { formatConversationTime } from '../../lib/time'
 import { useChatStore } from '../../stores/chat'
 import Avatar from './Avatar'
 
-export default function ConversationList(): JSX.Element {
+interface ConversationListProps {
+  /** 侧栏很窄时使用简化空状态文案 */
+  compact?: boolean
+  /** 是否显示会话时间：宽度不足时隐藏，把空间让给标题 */
+  showTime?: boolean
+}
+
+export default function ConversationList({
+  compact = false,
+  showTime = true
+}: ConversationListProps): JSX.Element {
   const conversations = useChatStore((state) => state.conversations)
   const activeId = useChatStore((state) => state.activeId)
   const setActive = useChatStore((state) => state.setActive)
 
   if (conversations.length === 0) {
+    if (compact) {
+      return (
+        <div className="flex flex-1 items-center justify-center">
+          <span className="text-xs text-[var(--wx-text-secondary)]">暂无</span>
+        </div>
+      )
+    }
+
     return (
       <div
         className={[
@@ -36,13 +54,12 @@ export default function ConversationList(): JSX.Element {
             type="button"
             onClick={() => void setActive(conversation.id)}
             className={[
-              'relative flex w-full items-center gap-2.5 px-3 py-3 text-left',
-              'transition-colors',
+              'relative flex h-16 w-full items-center gap-2.5 px-3 text-left transition-colors',
               active ? 'bg-[var(--wx-active)]' : 'hover:bg-[var(--wx-hover)]'
             ].join(' ')}
           >
             <div className="relative shrink-0">
-              <Avatar text={conversation.avatarText} className="h-10 w-10" />
+              <Avatar text={conversation.avatarText} className="h-9 w-9" />
               {conversation.unreadCount > 0 && (
                 <span
                   className={[
@@ -57,7 +74,8 @@ export default function ConversationList(): JSX.Element {
                 </span>
               )}
             </div>
-            <div className="min-w-0 flex-1">
+            {/* 窄宽度下内容区自然收缩并截断显示省略号，头像位置保持不变 */}
+            <div className="min-w-0 flex-1 overflow-hidden">
               <div className="flex items-baseline justify-between gap-2">
                 <span
                   className={[
@@ -67,14 +85,16 @@ export default function ConversationList(): JSX.Element {
                 >
                   {conversation.title}
                 </span>
-                <span
-                  className={[
-                    'shrink-0 text-[11px]',
-                    active ? 'text-white/80' : 'text-[var(--wx-text-tertiary)]'
-                  ].join(' ')}
-                >
-                  {formatConversationTime(conversation.lastMessageTime)}
-                </span>
+                {showTime && (
+                  <span
+                    className={[
+                      'shrink-0 text-[11px]',
+                      active ? 'text-white/80' : 'text-[var(--wx-text-tertiary)]'
+                    ].join(' ')}
+                  >
+                    {formatConversationTime(conversation.lastMessageTime)}
+                  </span>
+                )}
               </div>
               <p
                 className={[
@@ -85,11 +105,11 @@ export default function ConversationList(): JSX.Element {
                 {preview}
               </p>
             </div>
-            {/* 分隔线从头像右侧（px-3 + 头像 40 + gap 10）开始，与微信一致 */}
+            {/* 分隔线从头像右侧（px-3 + 头像 40 + gap 10）开始，右侧留出 12px，与微信一致 */}
             <span
               aria-hidden="true"
               className={[
-                'pointer-events-none absolute bottom-0 left-[62px] right-0',
+                'pointer-events-none absolute bottom-0 left-[62px] right-3',
                 'h-px bg-[var(--wx-list-divider)]'
               ].join(' ')}
             />

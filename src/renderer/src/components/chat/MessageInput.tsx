@@ -11,9 +11,12 @@ import {
 import { useChatStore } from '../../stores/chat'
 
 /** 输入框高度范围与默认值（像素） */
-const INPUT_MIN_HEIGHT = 100
-const INPUT_MAX_HEIGHT = 400
+const INPUT_MIN_HEIGHT = 80
+const INPUT_MAX_HEIGHT = 342
 const INPUT_DEFAULT_HEIGHT = 190
+/** 主窗口最小高度（与主进程 minHeight 一致）及此时输入框可拉伸的最大高度（像素） */
+const MIN_WINDOW_HEIGHT = 444
+const MIN_WINDOW_MAX_INPUT_HEIGHT = 283
 
 interface ToolbarButtonProps {
   label: string
@@ -45,15 +48,37 @@ export default function MessageInput(): JSX.Element {
   const setDraft = useChatStore((state) => state.setDraft)
   const [text, setText] = useState('')
   const [inputHeight, setInputHeight] = useState(INPUT_DEFAULT_HEIGHT)
+  const [maxInputHeight, setMaxInputHeight] = useState(INPUT_MAX_HEIGHT)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const inputRootRef = useRef<HTMLDivElement>(null)
   const resizeDragRef = useRef<{ startY: number; startHeight: number } | null>(null)
+
+  // 窗口高度变化时更新输入框最大可拉伸高度：
+  // 主窗口处于最小高度时最大 283px，其余任意高度最大 342px（与微信一致）
+  useEffect(() => {
+    const root = inputRootRef.current
+    const chatRoot = root?.parentElement
+    if (!root || !chatRoot) return
+    const updateMaxHeight = (): void => {
+      setMaxInputHeight(
+        window.innerHeight <= MIN_WINDOW_HEIGHT ? MIN_WINDOW_MAX_INPUT_HEIGHT : INPUT_MAX_HEIGHT
+      )
+    }
+    updateMaxHeight()
+    const observer = new ResizeObserver(updateMaxHeight)
+    observer.observe(chatRoot)
+    return () => observer.disconnect()
+  }, [])
+
+  // 实际显示高度不超过当前可用高度，保留 inputHeight 偏好以便窗口变高后恢复
+  const visibleInputHeight = Math.min(inputHeight, maxInputHeight)
 
   const onResizeStart = (event: ReactPointerEvent<HTMLDivElement>): void => {
     if (event.button !== 0) return
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
-    resizeDragRef.current = { startY: event.clientY, startHeight: inputHeight }
+    resizeDragRef.current = { startY: event.clientY, startHeight: visibleInputHeight }
   }
 
   const onResizeMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -61,7 +86,7 @@ export default function MessageInput(): JSX.Element {
     if (!drag) return
     // 向上拖（clientY 变小）输入框变高，向下拖变矮
     const next = drag.startHeight + (drag.startY - event.clientY)
-    setInputHeight(Math.min(INPUT_MAX_HEIGHT, Math.max(INPUT_MIN_HEIGHT, next)))
+    setInputHeight(Math.min(maxInputHeight, Math.max(INPUT_MIN_HEIGHT, next)))
   }
 
   const onResizeEnd = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -109,7 +134,7 @@ export default function MessageInput(): JSX.Element {
   const canSend = activeId !== null && text.trim().length > 0
 
   return (
-    <div className="relative shrink-0 px-2 pb-2 pt-0">
+    <div ref={inputRootRef} className="relative shrink-0 px-2 pb-2 pt-0">
       {/* 顶边拖拽条：按住上下拖动调整输入框高度 */}
       <div
         onPointerDown={onResizeStart}
@@ -122,7 +147,7 @@ export default function MessageInput(): JSX.Element {
         ].join(' ')}
       />
       <div
-        style={{ height: inputHeight }}
+        style={{ height: visibleInputHeight }}
         className={[
           'flex flex-col overflow-hidden rounded-lg border-2',
           'border-[var(--wx-border)]'
