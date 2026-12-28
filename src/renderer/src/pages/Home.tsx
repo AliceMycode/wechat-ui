@@ -272,22 +272,7 @@ export default function Home(): JSX.Element {
             'hover:bg-[var(--wx-sidebar-hover)]'
           ].join(' ')}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 3.5v8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M6.4 6.9a7.5 7.5 0 1 0 11.2 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
+          <Icon name="logout" size={20} />
         </button>
       </nav>
 

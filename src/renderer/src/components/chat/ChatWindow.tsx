@@ -102,29 +102,10 @@ export default function ChatWindow(): JSX.Element {
         </h2>
         <div className="flex items-center gap-1">
           <HeaderButton label="聊天信息">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4.5 5.5h15v11h-9l-4 3.5v-3.5h-2z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M8.5 10h7M8.5 12.8h4.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon name="chat-info" size={18} />
           </HeaderButton>
           <HeaderButton label="更多">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="5.5" cy="12" r="1.5" fill="currentColor" />
-              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-              <circle cx="18.5" cy="12" r="1.5" fill="currentColor" />
-            </svg>
+            <Icon name="more" size={18} />
           </HeaderButton>
         </div>
       </header>

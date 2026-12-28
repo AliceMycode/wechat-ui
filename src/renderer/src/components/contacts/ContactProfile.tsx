@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import { useChatStore } from '../../stores/chat'
 import Avatar from '../chat/Avatar'
+import Icon from '../Icon'
 
 interface ContactProfileProps {
   userId: string
@@ -98,11 +99,7 @@ export default function ContactProfile({ userId, onOpenChat }: ContactProfilePro
                     'text-[var(--wx-profile-label)] transition-colors hover:bg-[var(--wx-hover)]'
                   ].join(' ')}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="5.5" cy="12" r="1.5" fill="currentColor" />
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                    <circle cx="18.5" cy="12" r="1.5" fill="currentColor" />
-                  </svg>
+                  <Icon name="more" size={16} />
                 </button>
               </div>
               <p
@@ -175,50 +172,13 @@ export default function ContactProfile({ userId, onOpenChat }: ContactProfilePro
           ].join(' ')}
         >
           <ActionButton label="发消息" onClick={() => onOpenChat(friend.userId)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4.5 5.5h15v11h-9l-4 3.5v-3.5h-2z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon name="send-message" size={20} />
           </ActionButton>
           <ActionButton label="语音聊天">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d={[
-                  'M6.5 4.5l3 3-1.8 1.8a12 12 0 0 0 6 6l1.8-1.8 3 3',
-                  'c-.4 1.8-1.8 3-3.5 3A13.5 13.5 0 0 1 3.5 8 3.4 3.4 0 0 1 6.5 4.5z'
-                ].join(' ')}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon name="voice" size={20} />
           </ActionButton>
           <ActionButton label="视频聊天">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <rect
-                x="3.5"
-                y="6.5"
-                width="12"
-                height="11"
-                rx="2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M15.5 10.5l5-2.5v8l-5-2.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon name="video" size={20} />
           </ActionButton>
         </div>
       </div>

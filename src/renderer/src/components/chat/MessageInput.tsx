@@ -8,6 +8,7 @@ import {
   useRef,
   useState
 } from 'react'
+import Icon from '../Icon'
 import { useChatStore } from '../../stores/chat'
 
 /** 输入框高度范围与默认值（像素） */
@@ -169,81 +170,16 @@ export default function MessageInput(): JSX.Element {
         <div className="flex shrink-0 items-center justify-between px-3 pb-2 pt-1">
           <div className="flex items-center gap-1">
             <ToolbarButton label="表情">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="8.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <circle cx="9" cy="10" r="1.1" fill="currentColor" />
-                <circle cx="15" cy="10" r="1.1" fill="currentColor" />
-                <path
-                  d="M8.5 14c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Icon name="emoji" size={20} />
             </ToolbarButton>
             <ToolbarButton label="发送图片" onClick={() => imageInputRef.current?.click()}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <rect
-                  x="3.5"
-                  y="4.5"
-                  width="17"
-                  height="15"
-                  rx="2.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
-                <path
-                  d="M4.5 16.5l4.5-4.5 3.5 3.5 3-2.5 4 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="image" size={20} />
             </ToolbarButton>
             <ToolbarButton label="发送文件" onClick={() => fileInputRef.current?.click()}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d={[
-                    'M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8',
-                    'a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z'
-                  ].join(' ')}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="file" size={20} />
             </ToolbarButton>
             <ToolbarButton label="聊天记录">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="8.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M12 7.5V12l3 1.8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="chat-history" size={20} />
             </ToolbarButton>
           </div>
 
