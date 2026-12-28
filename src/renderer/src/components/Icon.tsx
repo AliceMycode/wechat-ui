@@ -3,6 +3,7 @@ import addRadius from '../assets/icons/add-radius.svg?react'
 import agent from '../assets/icons/agent.svg?react'
 import chat from '../assets/icons/chat.svg?react'
 import chatActive from '../assets/icons/chat-active.svg?react'
+import chevronRight from '../assets/icons/chevron-right.svg?react'
 import close from '../assets/icons/close.svg?react'
 import contacts from '../assets/icons/contacts.svg?react'
 import contactsActive from '../assets/icons/contacts-active.svg?react'
@@ -27,6 +28,7 @@ const ICONS = {
   agent,
   chat,
   'chat-active': chatActive,
+  'chevron-right': chevronRight,
   close,
   contacts,
   'contacts-active': contactsActive,
