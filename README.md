@@ -121,8 +121,7 @@ wechat-ui/
    ├─ main/
    │  └─ index.ts                    # Electron 主进程：窗口、IPC、生命周期
    ├─ preload/
-   │  ├─ index.ts                    # 预加载脚本：contextBridge 暴露 window.api
-   │  └─ index.d.ts                  # window.api 的全局类型声明
+   │  └─ index.ts                    # 预加载脚本：contextBridge 暴露 window.api 及类型声明
    └─ renderer/
       ├─ index.html                  # 渲染进程 HTML：CSP、#root 挂载点
       └─ src/

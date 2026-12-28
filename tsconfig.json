@@ -31,6 +31,6 @@
       "@renderer/*": ["src/renderer/src/*"]
     }
   },
-  // 包含渲染进程源码，以及 preload 暴露的 window.api 类型声明。
-  "include": ["src/renderer/src", "src/preload/index.d.ts"]
+  // 包含渲染进程源码，以及 preload 暴露的 window.api 类型声明（位于 src/preload/index.ts 的 declare global）
+  "include": ["src/renderer/src", "src/preload/index.ts"]
 }

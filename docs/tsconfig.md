@@ -244,18 +244,18 @@ resolve: {
 ## 二、include 解释
 
 ```jsonc
-"include": ["src/renderer/src", "src/preload/index.d.ts"]
+"include": ["src/renderer/src", "src/preload/index.ts"]
 ```
 
 参与类型检查的文件范围。
 
-| 路径                     | 作用                                 |
-|--------------------------|--------------------------------------|
-| `src/renderer/src`       | 渲染进程（React）源码                |
-| `src/preload/index.d.ts` | preload 暴露的 `window.api` 类型声明 |
+| 路径                    | 作用                                          |
+|-------------------------|-----------------------------------------------|
+| `src/renderer/src`      | 渲染进程（React）源码                         |
+| `src/preload/index.ts`  | preload 暴露的 `window.api` 类型声明（`declare global`） |
 
-第二个很关键：preload 通过 `contextBridge` 往 `window` 上挂 API，渲染进程要用 `window.api.xxx`。这个 `.d.ts` 声明了
-`window.api` 的类型，渲染进程才能有类型提示和检查。
+第二个很关键：preload 通过 `contextBridge` 往 `window` 上挂 API，渲染进程要用 `window.api.xxx`。这个文件的
+`declare global` 声明了 `window.api` 的类型（直接取自 `api` 对象的 `typeof`），渲染进程才能有类型提示和检查。
 
 主进程代码不在 `include` 里，因为它由 `tsconfig.node.json` 单独检查（没有 DOM，环境不同）。
 
