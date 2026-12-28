@@ -2,8 +2,11 @@ import { Fragment, type JSX, useMemo, useState } from 'react'
 import type { Friend } from '../../api/chatTypes'
 import { useChatStore } from '../../stores/chat'
 import Avatar from '../chat/Avatar'
+import Icon from '../Icon'
 
 interface ContactListProps {
+  /** 侧栏处于最小宽度（≤60px）：字母、头像居中显示 */
+  compact?: boolean
   selectedId: string | null
   onSelect: (userId: string) => void
   onOpenRequests: () => void
@@ -16,28 +19,8 @@ const COLLAPSED_GROUPS = [
   { label: '企业微信联系人', count: 7 }
 ]
 
-function ChevronIcon({ expanded }: { expanded: boolean }): JSX.Element {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={['transition-transform', expanded ? 'rotate-90' : ''].join(' ')}
-    >
-      <path
-        d="M9 5.5l6.5 6.5L9 18.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 export default function ContactList({
+  compact = false,
   selectedId,
   onSelect,
   onOpenRequests
@@ -62,50 +45,64 @@ export default function ContactList({
 
   return (
     <div className="wx-scroll min-h-0 flex-1 overflow-y-auto pb-2">
-      <div className="px-3 pb-1 pt-2">
-        <button
-          type="button"
-          onClick={onOpenRequests}
-          className={[
-            'flex h-9 w-full items-center justify-center gap-2 rounded-lg',
-            'bg-[var(--wx-search-input-bg)] text-sm text-[var(--wx-text)]',
-            'transition-colors hover:bg-[var(--wx-hover)]'
-          ].join(' ')}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M15.5 5.8a2.8 2.8 0 0 1 0 5.4M17.5 14.5c1.8.7 3 2.4 3 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          通讯录管理
-        </button>
-      </div>
+      {compact ? (
+        <div className="flex justify-center pb-1 pt-1">
+          <button
+            type="button"
+            title="通讯录管理"
+            aria-label="通讯录管理"
+            onClick={onOpenRequests}
+            className={[
+              'flex h-8 w-8 items-center justify-center rounded-lg',
+              'text-[var(--wx-text)]',
+              'transition-colors hover:bg-[var(--wx-hover)]'
+            ].join(' ')}
+          >
+            <Icon name="contacts-admin" size={20} />
+          </button>
+        </div>
+      ) : (
+        <div className="px-3 pb-1 pt-2">
+          <button
+            type="button"
+            onClick={onOpenRequests}
+            className={[
+              'flex h-9 w-full items-center justify-center gap-2 rounded-lg px-2',
+              'bg-[var(--wx-search-input-bg)] text-sm text-[var(--wx-text)]',
+              'transition-colors hover:bg-[var(--wx-hover)]'
+            ].join(' ')}
+          >
+            <span className="shrink-0">
+              <Icon name="contacts-admin" size={20} />
+            </span>
+            <span className="min-w-0 truncate">通讯录管理</span>
+          </button>
+        </div>
+      )}
 
       {COLLAPSED_GROUPS.map((group) => (
         <div
           key={group.label}
           className={[
-            'flex h-9 items-center gap-1.5 pl-5 pr-4',
-            'text-sm text-[var(--wx-text)]'
+            'flex h-9 items-center gap-1.5 text-sm text-[var(--wx-text)]',
+            compact ? 'px-2' : 'pl-3 pr-4'
           ].join(' ')}
         >
-          <span className="text-[var(--wx-text-secondary)]">
-            <ChevronIcon expanded={false} />
+          <span className="min-w-0 flex-1 truncate">
+            {compact ? (
+              '...'
+            ) : (
+              <>
+                {group.label}
+                <span className="ml-1 shrink-0 text-xs text-[var(--wx-text-secondary)]">
+                  {group.count}
+                </span>
+              </>
+            )}
           </span>
-          <span className="flex-1">{group.label}</span>
-          <span className="text-xs text-[var(--wx-text-secondary)]">{group.count}</span>
+          <span className="shrink-0 text-[var(--wx-text-secondary)]">
+            <Icon name="chevron-right" size={20} />
+          </span>
         </div>
       ))}
 
@@ -113,15 +110,30 @@ export default function ContactList({
         type="button"
         onClick={() => setContactsExpanded((value) => !value)}
         className={[
-          'flex h-9 w-full items-center gap-1.5 pl-5 pr-4 text-left',
-          'text-sm text-[var(--wx-text)]'
+          'flex h-9 w-full items-center gap- 1.5 text-left text-sm text-[var(--wx-text)]',
+          compact ? 'px-2' : 'pl-3 pr-4'
         ].join(' ')}
       >
-        <span className="text-[var(--wx-text-secondary)]">
-          <ChevronIcon expanded={contactsExpanded} />
+        <span className="min-w-0 flex-1 truncate">
+          {compact ? (
+            '...'
+          ) : (
+            <>
+              联系人
+              <span className="ml-1 shrink-0 text-xs text-[var(--wx-text-secondary)]">
+                {friends.length}
+              </span>
+            </>
+          )}
         </span>
-        <span className="flex-1">联系人</span>
-        <span className="text-xs text-[var(--wx-text-secondary)]">{friends.length}</span>
+
+        <span className="shrink-0 text-[var(--wx-text-secondary)]">
+          <Icon
+            name="chevron-right"
+            size={20}
+            className={['transition-transform', contactsExpanded ? 'rotate-90' : ''].join(' ')}
+          />
+        </span>
       </button>
 
       {contactsExpanded &&
@@ -129,34 +141,45 @@ export default function ContactList({
           <Fragment key={group.letter}>
             <div
               className={[
-                'pl-9 pb-1 pt-2 text-xs leading-4 text-[var(--wx-text)]',
-                'opacity-80'
+                'text-xs leading-4 text-[var(--wx-text)] opacity-80',
+                compact ? 'flex h-7 items-center justify-center' : 'pb-1 pl-3 pt-2'
               ].join(' ')}
             >
               {group.letter}
             </div>
-            {group.items.map((friend) => {
+            {group.items.map((friend, index) => {
               const active = friend.userId === selectedId
+              const isLastInGroup = index === group.items.length - 1
               return (
                 <button
                   key={friend.userId}
                   type="button"
                   onClick={() => onSelect(friend.userId)}
                   className={[
-                    'flex h-[54px] w-full items-center gap-2.5 pl-9 pr-3 text-left',
-                    'transition-colors',
+                    'relative flex h-[54px] w-full items-center text-left transition-colors',
+                    compact ? 'justify-center px-0' : 'gap-2.5 px-3',
                     active ? 'bg-[var(--wx-active)]' : 'hover:bg-[var(--wx-hover)]'
                   ].join(' ')}
                 >
                   <Avatar text={friend.avatarText} className="h-8 w-8" />
+                  {!compact && (
+                    <span
+                      className={[
+                        'min-w-0 flex-1 truncate text-sm',
+                        active ? 'text-white' : 'text-[var(--wx-text)]'
+                      ].join(' ')}
+                    >
+                      {friend.nickname}
+                    </span>
+                  )}
+                  {/* 组内好友线从头像右侧（px-3 + 头像 32 + gap 10 = 54px）开始；整组最后一个好友从头像左侧（12px）开始以区分分组，右侧统一留 12px；紧凑模式左右各留 12px */}
                   <span
+                    aria-hidden="true"
                     className={[
-                      'truncate text-sm',
-                      active ? 'text-white' : 'text-[var(--wx-text)]'
+                      'pointer-events-none absolute bottom-0 h-px bg-[var(--wx-list-divider)]',
+                      compact || isLastInGroup ? 'left-3 right-3' : 'left-[54px] right-3'
                     ].join(' ')}
-                  >
-                    {friend.nickname}
-                  </span>
+                  />
                 </button>
               )
             })}

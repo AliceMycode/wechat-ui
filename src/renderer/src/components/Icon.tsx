@@ -7,6 +7,7 @@ import chevronRight from '../assets/icons/chevron-right.svg?react'
 import close from '../assets/icons/close.svg?react'
 import contacts from '../assets/icons/contacts.svg?react'
 import contactsActive from '../assets/icons/contacts-active.svg?react'
+import contactsAdmin from '../assets/icons/contacts-admin.svg?react'
 import favorite from '../assets/icons/favorite.svg?react'
 import favoriteActive from '../assets/icons/favorite-active.svg?react'
 import maximize from '../assets/icons/maximize.svg?react'
@@ -32,6 +33,7 @@ const ICONS = {
   close,
   contacts,
   'contacts-active': contactsActive,
+  'contacts-admin': contactsAdmin,
   favorite,
   'favorite-active': favoriteActive,
   maximize,
