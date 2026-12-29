@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import { formatConversationTime } from '../../lib/time'
 import { useChatStore } from '../../stores/chat'
+import EllipsisText from '../EllipsisText'
 import Avatar from './Avatar'
 
 interface ConversationListProps {
@@ -71,32 +72,39 @@ export default function ConversationList({ compact = false }: ConversationListPr
             </div>
             {/* 窄宽度下内容区自然收缩并截断显示省略号，头像位置保持不变 */}
             <div className="min-w-0 flex-1 overflow-hidden">
-              <div className="flex items-baseline justify-between gap-2">
-                <span
+              {/* 固定行高并垂直居中：标题/时间被隐藏时另一个元素位置不变，不抖动 */}
+              <div className="flex h-5 items-center justify-between gap-2">
+                <EllipsisText
+                  showEllipsis={false}
+                  keepMinWidth
+                  reserveSpace
                   className={[
-                    'truncate text-[15px] leading-5',
+                    'min-w-0 flex-[1_1000_auto] text-[15px] leading-5',
                     active ? 'text-white' : 'text-[var(--wx-text)]'
                   ].join(' ')}
                 >
                   {conversation.title}
-                </span>
-                <span
+                </EllipsisText>
+                <EllipsisText
+                  showEllipsis={false}
+                  reserveSpace
                   className={[
-                    'truncate text-[11px]',
+                    'ml-auto min-w-0 text-[11px]',
                     active ? 'text-white/80' : 'text-[var(--wx-text-tertiary)]'
                   ].join(' ')}
                 >
                   {formatConversationTime(conversation.lastMessageTime)}
-                </span>
+                </EllipsisText>
               </div>
-              <p
+              <EllipsisText
+                showEllipsis={false}
                 className={[
-                  'mt-1 truncate text-[13px] leading-4',
+                  'mt-1 block text-[13px] leading-4',
                   active ? 'text-white/85' : 'text-[var(--wx-text-secondary)]'
                 ].join(' ')}
               >
                 {preview}
-              </p>
+              </EllipsisText>
             </div>
             {/* 分隔线从头像右侧（px-3 + 头像 40 + gap 10）开始，右侧留出 12px，与微信一致 */}
             <span

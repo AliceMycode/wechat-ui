@@ -2,8 +2,12 @@ import { isValidElement, type JSX, type ReactNode, useEffect, useRef, useState }
 
 interface EllipsisTextProps {
   className?: string
-  /** 连“一个完整字符 + 省略号”都放不下时：true 显示 "..."，false 直接隐藏内容 */
+  /** 连“一个完整字符 + 省略号”都放不下时：true 显示 "..."，false 隐藏内容 */
   showEllipsis?: boolean
+  /** 截断时把最小宽度锁定为“一个字符 + 省略号”，不再继续被压缩，让同行其他元素先收缩 */
+  keepMinWidth?: boolean
+  /** 折叠时保留占位（visibility:hidden）而不是 display:none，避免同行元素因空间释放跳动或复活 */
+  reserveSpace?: boolean
   children: ReactNode
 }
 
@@ -27,13 +31,16 @@ function getMeasureContext(): CanvasRenderingContext2D | null {
   return measureContext
 }
 
-/** 按父级 flex 行计算当前文本可用的宽度：父内容宽度 - 其他在流子元素宽度 - 间距 */
+/** 计算当前文本可用的宽度：横向 flex 父级需扣掉其他在流兄弟宽度与间距；纵向容器里元素独占一行，直接用父内容宽度 */
 function getAvailableWidth(element: HTMLElement): number {
   const parent = element.parentElement
   if (!parent) return element.clientWidth
   const parentStyle = getComputedStyle(parent)
   const contentWidth =
     parent.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight)
+  const isRowFlex =
+    parentStyle.display.includes('flex') && !parentStyle.flexDirection.startsWith('column')
+  if (!isRowFlex) return Math.max(0, contentWidth)
   const gap = parseFloat(parentStyle.columnGap) || 0
   let siblingsWidth = 0
   let siblingsCount = 0
@@ -42,19 +49,27 @@ function getAvailableWidth(element: HTMLElement): number {
     const style = getComputedStyle(child)
     if (style.position === 'absolute' || style.position === 'fixed') continue
     if (style.display === 'none') continue
-    siblingsWidth += (child as HTMLElement).offsetWidth
+    const sibling = child as HTMLElement
     siblingsCount += 1
+    if (parseFloat(style.flexGrow) > 0) {
+      // 可伸缩的兄弟会占满剩余空间，只按它锁定的最小宽度让出空间
+      siblingsWidth += parseFloat(sibling.style.minWidth) || 0
+    } else {
+      siblingsWidth += sibling.offsetWidth
+    }
   }
   return Math.max(0, contentWidth - siblingsWidth - gap * siblingsCount)
 }
 
 /**
  * 文本容器窄到连“一个完整字符 + 省略号”都放不下时，避免只露出半个字：
- * showEllipsis 为 true 显示 "..."，否则直接隐藏；能显示 “[字符]...” 时仍正常交给 CSS 截断
+ * showEllipsis 为 true 显示 "..."，否则隐藏；能显示 “[字符]...” 时仍正常交给 CSS 截断
  */
 export default function EllipsisText({
   className,
   showEllipsis = false,
+  keepMinWidth = false,
+  reserveSpace = false,
   children
 }: EllipsisTextProps): JSX.Element {
   const ref = useRef<HTMLSpanElement>(null)
@@ -69,6 +84,7 @@ export default function EllipsisText({
       const chars = Array.from(text)
       const context = getMeasureContext()
       if (chars.length === 0 || !context) {
+        element.style.minWidth = ''
         setCollapsed(false)
         return
       }
@@ -76,6 +92,7 @@ export default function EllipsisText({
       context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
       const availableWidth = getAvailableWidth(element)
       if (context.measureText(text).width <= availableWidth) {
+        element.style.minWidth = ''
         setCollapsed(false)
         return
       }
@@ -89,6 +106,13 @@ export default function EllipsisText({
         prefix = next
         visibleCount += 1
       }
+      if (keepMinWidth && (visibleCount > 0 || reserveSpace)) {
+        // 锁住“一字符 + 省略号”的最小宽度，让同行其他可收缩元素继续收缩；折叠占位时仍保留，避免释放空间
+        const firstCharWidth = context.measureText(chars[0]).width
+        element.style.minWidth = `${Math.ceil(firstCharWidth + ellipsisWidth)}px`
+      } else {
+        element.style.minWidth = ''
+      }
       setCollapsed(visibleCount === 0)
     }
     update()
@@ -97,15 +121,17 @@ export default function EllipsisText({
     if (parent) observer.observe(parent)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [children])
+  }, [children, keepMinWidth, reserveSpace])
 
   const classes = collapsed
-    ? [className, showEllipsis ? '' : 'hidden'].filter(Boolean).join(' ')
+    ? [className, showEllipsis ? '' : reserveSpace ? 'invisible truncate' : 'hidden']
+        .filter(Boolean)
+        .join(' ')
     : [className, 'truncate'].filter(Boolean).join(' ')
 
   return (
     <span ref={ref} className={classes}>
-      {collapsed ? (showEllipsis ? '...' : null) : children}
+      {collapsed ? (showEllipsis ? '...' : reserveSpace ? children : null) : children}
     </span>
   )
 }
