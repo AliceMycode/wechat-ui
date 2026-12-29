@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type JSX,
   type PointerEvent as ReactPointerEvent,
   useEffect,
@@ -15,6 +16,10 @@ import Icon, { type IconName } from '../components/Icon'
 import LogoPlaceholder from '../components/LogoPlaceholder'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
+
+// 导航栏空白处与标题栏一样支持按住拖动窗口；内部按钮设为 no-drag 才能正常点击
+const dragStyle: CSSProperties = { WebkitAppRegion: 'drag' } as CSSProperties
+const noDragStyle: CSSProperties = { WebkitAppRegion: 'no-drag' } as CSSProperties
 
 type View = 'chat' | 'contacts'
 
@@ -203,7 +208,10 @@ export default function Home(): JSX.Element {
   return (
     <div className="flex h-full bg-[var(--wx-sidebar)]">
       {/*导航栏*/}
-      <nav className={['flex w-[60px] flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}>
+      <nav
+        style={dragStyle}
+        className={['flex w-[60px] flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}
+      >
         <div
           title={nickname}
           className={[
@@ -221,6 +229,7 @@ export default function Home(): JSX.Element {
               key={item.id}
               type="button"
               title={item.label}
+              style={noDragStyle}
               aria-label={item.label}
               aria-pressed={item.activeIcon ? isActive : undefined}
               onClick={
@@ -266,6 +275,7 @@ export default function Home(): JSX.Element {
           type="button"
           title="退出登录"
           aria-label="退出登录"
+          style={noDragStyle}
           onClick={() => void logout()}
           className={[
             'flex h-9 w-9 items-center justify-center rounded-md',
