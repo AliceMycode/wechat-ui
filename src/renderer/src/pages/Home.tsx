@@ -12,6 +12,7 @@ import ContactProfile from '../components/contacts/ContactProfile'
 import FriendRequestPanel from '../components/contacts/FriendRequestPanel'
 import EllipsisText from '../components/EllipsisText'
 import Icon, { type IconName } from '../components/Icon'
+import LogoPlaceholder from '../components/LogoPlaceholder'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
 
@@ -83,7 +84,6 @@ export default function Home(): JSX.Element {
   const init = useChatStore((state) => state.init)
   const reset = useChatStore((state) => state.reset)
   const conversations = useChatStore((state) => state.conversations)
-  const requests = useChatStore((state) => state.requests)
   const openChatWithFriend = useChatStore((state) => state.openChatWithFriend)
 
   const [activeNav, setActiveNav] = useState(1)
@@ -192,7 +192,6 @@ export default function Home(): JSX.Element {
   const nickname = user?.nickname ?? '微信用户'
   const initial = nickname.slice(0, 1)
   const unreadTotal = conversations.reduce((sum, item) => sum + item.unreadCount, 0)
-  const pendingRequests = requests.filter((item) => item.status === 'pending').length
 
   const handleOpenChat = (userId: string): void => {
     setActiveNav(1)
@@ -314,7 +313,7 @@ export default function Home(): JSX.Element {
             ) : (
               <div
                 className={[
-                  'flex h-12 shrink-0 items-center border-b border-[var(--wx-border)]',
+                  'flex h-12 shrink-0 items-center',
                   'bg-[var(--wx-search-bg)] px-3'
                 ].join(' ')}
               >
@@ -460,34 +459,10 @@ export default function Home(): JSX.Element {
             // 联系人资料区域
             <ContactProfile userId={selectedFriendId} onOpenChat={handleOpenChat} />
           ) : (
-            <ContactsPlaceholder pendingCount={pendingRequests} />
+            <LogoPlaceholder />
           )}
         </main>
       </div>
-    </div>
-  )
-}
-
-function ContactsPlaceholder({ pendingCount }: { pendingCount: number }): JSX.Element {
-  return (
-    <div
-      className={[
-        'flex h-full flex-col items-center justify-center gap-3',
-        'bg-[var(--wx-panel)] text-center'
-      ].join(' ')}
-    >
-      <div
-        className={[
-          'flex h-16 w-16 items-center justify-center rounded-full',
-          'bg-[var(--wx-panel-2)] text-[var(--wx-text-tertiary)]'
-        ].join(' ')}
-      >
-        <Icon name="contacts" size={30} />
-      </div>
-      <p className="text-sm text-[var(--wx-text-secondary)]">选择联系人查看资料或发消息</p>
-      <p className="text-xs text-[var(--wx-text-tertiary)]">
-        {pendingCount > 0 ? `还有 ${pendingCount} 条好友申请待处理` : '暂无待处理的好友申请'}
-      </p>
     </div>
   )
 }

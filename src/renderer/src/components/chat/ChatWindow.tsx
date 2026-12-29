@@ -2,6 +2,7 @@ import { Fragment, type JSX, useEffect, useRef, useState } from 'react'
 import { formatMessageTime, shouldShowTimeLabel } from '../../lib/time'
 import { useChatStore } from '../../stores/chat'
 import Icon from '../Icon'
+import LogoPlaceholder from '../LogoPlaceholder'
 import MessageBubble from './MessageBubble'
 import MessageInput from './MessageInput'
 
@@ -75,18 +76,7 @@ export default function ChatWindow(): JSX.Element {
   }
 
   if (!conversation) {
-    return (
-      <div className="flex h-full items-center justify-center bg-[var(--wx-panel)]">
-        <div
-          className={[
-            'flex h-25 w-25 items-center justify-center rounded-full',
-            'text-[var(--wx-logo)]'
-          ].join(' ')}
-        >
-          <Icon name="wechat-logo" size={90} />
-        </div>
-      </div>
-    )
+    return <LogoPlaceholder />
   }
 
   return (
