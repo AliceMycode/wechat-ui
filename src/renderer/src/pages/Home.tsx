@@ -295,97 +295,133 @@ export default function Home(): JSX.Element {
               'cursor-col-resize select-none'
             ].join(' ')}
           />
-          {searchAreaMode === 'search' && (
-            <div
-              className={[
-                'flex h-12 shrink-0 items-center justify-center',
-                'bg-[var(--wx-search-bg)]'
-              ].join(' ')}
-            >
-              <SidebarIconButton label="搜索">
-                <Icon name="search" size={21} />
-              </SidebarIconButton>
-            </div>
-          )}
-
-          {searchAreaMode === 'search-add' && (
-            <div
-              className={[
-                'flex h-12 shrink-0 items-center justify-end gap-1',
-                'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
-              ].join(' ')}
-            >
-              <SidebarIconButton label="搜索">
-                <Icon name="search" size={20} />
-              </SidebarIconButton>
-              <SidebarIconButton label="新建聊天">
-                <Icon name="add-radius" size={20} />
-              </SidebarIconButton>
-            </div>
-          )}
-
-          {searchAreaMode === 'three-icons' && (
-            <div
-              className={[
-                'flex h-12 shrink-0 items-center justify-between gap-1',
-                'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
-              ].join(' ')}
-            >
-              <button
-                type="button"
-                title="智能体"
-                aria-label="智能体"
-                className={[
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
-                  'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
-                ].join(' ')}
-              >
-                <Icon name="agent" size={20} />
-              </button>
-              <div className="flex items-center gap-0.5">
-                <SidebarIconButton label="搜索">
-                  <Icon name="search" size={20} />
-                </SidebarIconButton>
-                <SidebarIconButton label="新建聊天">
-                  <Icon name="add-radius" size={20} />
-                </SidebarIconButton>
-              </div>
-            </div>
-          )}
-
-          {searchAreaMode === 'full' && (
-            <div
-              className={[
-                'flex h-12 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',
-                'bg-[var(--wx-search-bg)] px-3'
-              ].join(' ')}
-            >
-              <button
-                type="button"
-                title="智能体"
-                aria-label="智能体"
-                className={[
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
-                  'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
-                ].join(' ')}
-              >
-                <Icon name="agent" size={20} />
-              </button>
+          {view === 'contacts' ? (
+            /* 通讯录侧栏搜索区只保留搜索，智能体与新建聊天仅在会话列表显示 */
+            visibleSidebarWidth <= SIDEBAR_MIN_WIDTH ? (
               <div
                 className={[
-                  'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
-                  'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
+                  'flex h-12 shrink-0 items-center justify-center',
+                  'bg-[var(--wx-search-bg)]'
                 ].join(' ')}
               >
-                <div className="mt-0.5">
-                  <Icon name="search" size={17} />
-                </div>
-                搜索
+                <SidebarIconButton label="搜索">
+                  <Icon name="search" size={21} />
+                </SidebarIconButton>
               </div>
-              <SidebarIconButton label="新建聊天">
-                <Icon name="add-radius" size={20} />
-              </SidebarIconButton>
-            </div>
+            ) : (
+              <div
+                className={[
+                  'flex h-12 shrink-0 items-center border-b border-[var(--wx-border)]',
+                  'bg-[var(--wx-search-bg)] px-3'
+                ].join(' ')}
+              >
+                <div
+                  className={[
+                    'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
+                    'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
+                  ].join(' ')}
+                >
+                  <div className="mt-0.5">
+                    <Icon name="search" size={17} />
+                  </div>
+                </div>
+              </div>
+            )
+          ) : (
+            <>
+              {searchAreaMode === 'search' && (
+                <div
+                  className={[
+                    'flex h-12 shrink-0 items-center justify-center',
+                    'bg-[var(--wx-search-bg)]'
+                  ].join(' ')}
+                >
+                  <SidebarIconButton label="搜索">
+                    <Icon name="search" size={21} />
+                  </SidebarIconButton>
+                </div>
+              )}
+
+              {searchAreaMode === 'search-add' && (
+                <div
+                  className={[
+                    'flex h-12 shrink-0 items-center justify-end gap-1',
+                    'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
+                  ].join(' ')}
+                >
+                  <SidebarIconButton label="搜索">
+                    <Icon name="search" size={20} />
+                  </SidebarIconButton>
+                  <SidebarIconButton label="新建聊天">
+                    <Icon name="add-radius" size={20} />
+                  </SidebarIconButton>
+                </div>
+              )}
+
+              {searchAreaMode === 'three-icons' && (
+                <div
+                  className={[
+                    'flex h-12 shrink-0 items-center justify-between gap-1',
+                    'border-b border-[var(--wx-border)] bg-[var(--wx-search-bg)] px-2'
+                  ].join(' ')}
+                >
+                  <button
+                    type="button"
+                    title="智能体"
+                    aria-label="智能体"
+                    className={[
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+                      'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
+                    ].join(' ')}
+                  >
+                    <Icon name="agent" size={20} />
+                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <SidebarIconButton label="搜索">
+                      <Icon name="search" size={20} />
+                    </SidebarIconButton>
+                    <SidebarIconButton label="新建聊天">
+                      <Icon name="add-radius" size={20} />
+                    </SidebarIconButton>
+                  </div>
+                </div>
+              )}
+
+              {searchAreaMode === 'full' && (
+                <div
+                  className={[
+                    'flex h-12 shrink-0 items-center gap-2 border-b border-[var(--wx-border)]',
+                    'bg-[var(--wx-search-bg)] px-3'
+                  ].join(' ')}
+                >
+                  <button
+                    type="button"
+                    title="智能体"
+                    aria-label="智能体"
+                    className={[
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+                      'bg-[var(--wx-sidebar-hover)] text-[var(--wx-sidebar-active)]'
+                    ].join(' ')}
+                  >
+                    <Icon name="agent" size={20} />
+                  </button>
+                  <div
+                    className={[
+                      'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
+                      'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
+                    ].join(' ')}
+                  >
+                    <div className="mt-0.5">
+                      <Icon name="search" size={17} />
+                    </div>
+                    <span className="min-w-0 truncate">搜索</span>
+                  </div>
+                  <SidebarIconButton label="新建聊天">
+                    <Icon name="add-radius" size={20} />
+                  </SidebarIconButton>
+                </div>
+              )}
+            </>
           )}
           <div className="flex min-h-0 flex-1 flex-col">
             {view === 'chat' ? (

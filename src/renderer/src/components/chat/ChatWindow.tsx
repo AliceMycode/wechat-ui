@@ -93,7 +93,7 @@ export default function ChatWindow(): JSX.Element {
     <div className="flex h-full flex-col bg-[var(--wx-panel)]">
       <header
         className={[
-          'flex h-14 shrink-0 items-center justify-between',
+          'flex h-12 shrink-0 items-center justify-between',
           'border-b border-[var(--wx-border)] px-4'
         ].join(' ')}
       >
