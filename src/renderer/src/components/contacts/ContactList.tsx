@@ -2,6 +2,7 @@ import { Fragment, type JSX, useMemo, useState } from 'react'
 import type { Friend } from '../../api/chatTypes'
 import { useChatStore } from '../../stores/chat'
 import Avatar from '../chat/Avatar'
+import EllipsisText from '../EllipsisText'
 import Icon from '../Icon'
 
 interface ContactListProps {
@@ -54,7 +55,7 @@ export default function ContactList({
             onClick={onOpenRequests}
             className={[
               'flex h-8 w-8 items-center justify-center rounded-lg',
-              'text-[var(--wx-text)]',
+              'text-[var(--wx-icon)]',
               'transition-colors hover:bg-[var(--wx-hover)]'
             ].join(' ')}
           >
@@ -72,10 +73,10 @@ export default function ContactList({
               'transition-colors hover:bg-[var(--wx-hover)]'
             ].join(' ')}
           >
-            <span className="shrink-0">
+            <span className="shrink-0 text-[var(--wx-icon)]">
               <Icon name="contacts-admin" size={20} />
             </span>
-            <span className="min-w-0 truncate">通讯录管理</span>
+            <EllipsisText className="min-w-0">通讯录管理</EllipsisText>
           </button>
         </div>
       )}
@@ -88,7 +89,7 @@ export default function ContactList({
             compact ? 'px-2' : 'pl-3 pr-4'
           ].join(' ')}
         >
-          <span className="min-w-0 flex-1 truncate">
+          <EllipsisText showEllipsis className="min-w-0 flex-1">
             {compact ? (
               '...'
             ) : (
@@ -99,7 +100,7 @@ export default function ContactList({
                 </span>
               </>
             )}
-          </span>
+          </EllipsisText>
           <span className="shrink-0 text-[var(--wx-text-secondary)]">
             <Icon name="chevron-right" size={20} />
           </span>
@@ -114,7 +115,7 @@ export default function ContactList({
           compact ? 'px-2' : 'pl-3 pr-4'
         ].join(' ')}
       >
-        <span className="min-w-0 flex-1 truncate">
+        <EllipsisText showEllipsis className="min-w-0 flex-1">
           {compact ? (
             '...'
           ) : (
@@ -125,7 +126,7 @@ export default function ContactList({
               </span>
             </>
           )}
-        </span>
+        </EllipsisText>
 
         <span className="shrink-0 text-[var(--wx-text-secondary)]">
           <Icon
@@ -163,14 +164,14 @@ export default function ContactList({
                 >
                   <Avatar text={friend.avatarText} className="h-8 w-8" />
                   {!compact && (
-                    <span
+                    <EllipsisText
                       className={[
-                        'min-w-0 flex-1 truncate text-sm',
+                        'min-w-0 flex-1 text-sm',
                         active ? 'text-white' : 'text-[var(--wx-text)]'
                       ].join(' ')}
                     >
                       {friend.nickname}
-                    </span>
+                    </EllipsisText>
                   )}
                   {/* 组内好友线从头像右侧（px-3 + 头像 32 + gap 10 = 54px）开始；整组最后一个好友从头像左侧（12px）开始以区分分组，右侧统一留 12px；紧凑模式左右各留 12px */}
                   <span

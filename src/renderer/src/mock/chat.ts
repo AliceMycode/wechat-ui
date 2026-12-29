@@ -235,7 +235,7 @@ function seed(): void {
     }),
     makeFriend({
       userId: '10004',
-      nickname: '陈晨',
+      nickname: 'Friend',
       avatarText: '陈',
       signature: '出差中，消息晚上回',
       letter: 'C',

@@ -10,6 +10,7 @@ import ConversationList from '../components/chat/ConversationList'
 import ContactList from '../components/contacts/ContactList'
 import ContactProfile from '../components/contacts/ContactProfile'
 import FriendRequestPanel from '../components/contacts/FriendRequestPanel'
+import EllipsisText from '../components/EllipsisText'
 import Icon, { type IconName } from '../components/Icon'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
@@ -202,6 +203,7 @@ export default function Home(): JSX.Element {
 
   return (
     <div className="flex h-full bg-[var(--wx-sidebar)]">
+      {/*导航栏*/}
       <nav className={['flex w-[60px] flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}>
         <div
           title={nickname}
@@ -277,6 +279,7 @@ export default function Home(): JSX.Element {
       </nav>
 
       <div className="flex min-w-0 flex-1 overflow-hidden">
+        {/*侧边栏*/}
         <aside
           style={{ width: visibleSidebarWidth }}
           className={[
@@ -317,13 +320,14 @@ export default function Home(): JSX.Element {
               >
                 <div
                   className={[
-                    'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
+                    'flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-md',
                     'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
                   ].join(' ')}
                 >
                   <div className="mt-0.5">
                     <Icon name="search" size={17} />
                   </div>
+                  <EllipsisText className="min-w-0">搜索</EllipsisText>
                 </div>
               </div>
             )
@@ -407,14 +411,14 @@ export default function Home(): JSX.Element {
                   </button>
                   <div
                     className={[
-                      'flex h-8 flex-1 items-center justify-center gap-1 rounded-md',
+                      'flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-md',
                       'bg-[var(--wx-search-input-bg)] px-3 text-xs text-[var(--wx-icon)]'
                     ].join(' ')}
                   >
                     <div className="mt-0.5">
                       <Icon name="search" size={17} />
                     </div>
-                    <span className="min-w-0 truncate">搜索</span>
+                    <EllipsisText className="min-w-0">搜索</EllipsisText>
                   </div>
                   <SidebarIconButton label="新建聊天">
                     <Icon name="add-radius" size={20} />
@@ -439,7 +443,7 @@ export default function Home(): JSX.Element {
             )}
           </div>
         </aside>
-
+        {/*会话区域*/}
         <main
           className={[
             'mr-1.3 mb-1.3 flex min-w-[364px] flex-1 flex-col overflow-hidden',
@@ -447,10 +451,13 @@ export default function Home(): JSX.Element {
           ].join(' ')}
         >
           {view === 'chat' ? (
+            // 聊天区域
             <ChatWindow />
           ) : showRequests ? (
+            // 好友请求区域
             <FriendRequestPanel onOpenChat={handleOpenChat} />
           ) : selectedFriendId ? (
+            // 联系人资料区域
             <ContactProfile userId={selectedFriendId} onOpenChat={handleOpenChat} />
           ) : (
             <ContactsPlaceholder pendingCount={pendingRequests} />
