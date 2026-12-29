@@ -81,6 +81,7 @@ export default function ContactList({
         </div>
       )}
 
+      {/* 折叠分组没有展开内容，不吸顶，随列表正常滚动 */}
       {COLLAPSED_GROUPS.map((group) => (
         <div
           key={group.label}
@@ -107,12 +108,14 @@ export default function ContactList({
         </div>
       ))}
 
+      {/* 联系人展开时标题吸顶在滚动区顶部，字母分组标签吸顶在其下方（top-9）并依次顶替 */}
       <button
         type="button"
         onClick={() => setContactsExpanded((value) => !value)}
         className={[
           'flex h-9 w-full items-center gap- 1.5 text-left text-sm text-[var(--wx-text)]',
-          compact ? 'px-2' : 'pl-3 pr-4'
+          compact ? 'px-2' : 'pl-3 pr-4',
+          contactsExpanded ? 'sticky top-0 z-20 bg-[var(--wx-panel-2)]' : ''
         ].join(' ')}
       >
         <EllipsisText showEllipsis className="min-w-0 flex-1">
@@ -142,11 +145,13 @@ export default function ContactList({
           <Fragment key={group.letter}>
             <div
               className={[
-                'text-xs leading-4 text-[var(--wx-text)] opacity-80',
+                'sticky top-9 z-10 bg-[var(--wx-panel-2)]',
+                'text-xs leading-4 text-[var(--wx-text)]',
                 compact ? 'flex h-7 items-center justify-center' : 'pb-1 pl-3 pt-2'
               ].join(' ')}
             >
-              {group.letter}
+              {/* 透明度只作用于文字，背景保持不透明，吸顶时遮挡下方滚过的联系人 */}
+              <span className="opacity-80">{group.letter}</span>
             </div>
             {group.items.map((friend, index) => {
               const active = friend.userId === selectedId
