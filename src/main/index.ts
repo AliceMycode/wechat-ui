@@ -41,12 +41,26 @@ function getInitialWindowSize(): { width: number; height: number } {
   return { width, height }
 }
 
+// 切换窗口置顶并通知渲染进程同步图标状态（渲染进程可能由双击标题栏等系统操作间接触发）
+function setAlwaysOnTop(target: BrowserWindow, next: boolean): void {
+  if (target.isAlwaysOnTop() === next) {
+    return
+  }
+  target.setAlwaysOnTop(next)
+  target.webContents.send('window:always-on-top-changed', next)
+}
+
 // 注册所有 IPC 处理器，供渲染进程通过 preload 暴露的 window.api 调用
 function registerIpcHandlers(): void {
-  // 处理器：最小化窗口
+  // 处理器：最小化窗口（最小化前自动取消置顶）
   ipcMain.handle('window:minimize', (event) => {
-    // 根据触发事件找到所属窗口，存在则调用 minimize 最小化
-    BrowserWindow.fromWebContents(event.sender)?.minimize()
+    // 根据触发事件找到所属窗口，存在则取消置顶并最小化
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target) {
+      return
+    }
+    setAlwaysOnTop(target, false)
+    target.minimize()
   })
 
   // 处理器：切换最大化 / 还原，返回操作后的状态（true = 已最大化）
@@ -57,6 +71,8 @@ function registerIpcHandlers(): void {
     if (!target) {
       return false
     }
+    // 最大化 / 还原前自动取消置顶
+    setAlwaysOnTop(target, false)
     // 如果当前已最大化，则还原窗口
     if (target.isMaximized()) {
       // 还原为普通窗口
@@ -68,6 +84,18 @@ function registerIpcHandlers(): void {
     target.maximize()
     // 返回最大化后的状态
     return true
+  })
+
+  // 处理器：切换窗口置顶（状态变化通过 window:always-on-top-changed 通知渲染层）
+  ipcMain.handle('window:toggle-always-on-top', (event): void => {
+    // 根据触发事件找到所属窗口
+    const target = BrowserWindow.fromWebContents(event.sender)
+    // 找不到窗口或已最大化（最大化状态下不允许置顶）时忽略
+    if (!target || target.isMaximized()) {
+      return
+    }
+    // 切换置顶状态
+    setAlwaysOnTop(target, !target.isAlwaysOnTop())
   })
 
   // 处理器：关闭窗口
@@ -164,6 +192,14 @@ function createWindow(): void {
 
   // 页面首帧渲染完成后再显示窗口，避免用户看到空白窗口
   mainWindow.on('ready-to-show', () => mainWindow.show())
+
+  // 系统级最小化（含按钮、任务栏）或双击标题栏最大化时同样自动取消置顶
+  mainWindow.on('minimize', () => setAlwaysOnTop(mainWindow, false))
+  mainWindow.on('maximize', () => {
+    setAlwaysOnTop(mainWindow, false)
+    mainWindow.webContents.send('window:maximized-changed', true)
+  })
+  mainWindow.on('unmaximize', () => mainWindow.webContents.send('window:maximized-changed', false))
 
   // 监听键盘输入，用于处理开发者工具快捷键
   mainWindow.webContents.on('before-input-event', (event, input) => {
