@@ -56,13 +56,20 @@ export default function ChatWindow(): JSX.Element {
     element.scrollTop = element.scrollHeight
   }, [activeId, messageCount])
 
-  // 聊天记录区高度变化（上下拖拽输入框、缩放窗口）时，若原本停在底部则保持贴底
+  // 聊天记录区高度变化（上下拖拽输入框、缩放窗口）时：原本停在底部就贴底；
+  // 浏览历史时按高度变化量反向调整 scrollTop，让可视区底部内容跟随输入框顶边移动（被挤压时整体上移）
   useEffect(() => {
     const element = listRef.current
     if (!element) return
+    let lastHeight = element.clientHeight
     const observer = new ResizeObserver(() => {
+      const nextHeight = element.clientHeight
+      const heightDelta = nextHeight - lastHeight
+      lastHeight = nextHeight
       if (stickToBottomRef.current) {
         element.scrollTop = element.scrollHeight
+      } else if (heightDelta !== 0) {
+        element.scrollTop = Math.max(0, element.scrollTop - heightDelta)
       }
     })
     observer.observe(element)
