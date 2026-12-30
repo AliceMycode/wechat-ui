@@ -121,13 +121,22 @@ wechat-ui/
 │  └─ tsconfig.md                    # tsconfig 各配置项详解
 └─ src/
    ├─ main/
-   │  └─ index.ts                    # Electron 主进程：窗口、IPC、生命周期
+   │  ├─ index.ts                    # Electron 主进程入口：注册各 IPC、创建窗口、生命周期
+   │  ├─ window.ts                   # 主窗口配置、窗口控制 IPC（最小化 / 最大化 / 置顶 / 关闭 / 宽度）
+   │  ├─ tooltip.ts                  # Tooltip 独立子窗口：创建、定位、显示 / 隐藏与相关 IPC
+   │  ├─ theme.ts                    # 主题 IPC：同步原生主题（DWM 亚克力明暗）
+   │  └─ device.ts                   # 设备标识 IPC：UUID 生成并持久化到 userData
    ├─ preload/
-   │  └─ index.ts                    # 预加载脚本：contextBridge 暴露 window.api 及类型声明
+   │  ├─ index.ts                    # 预加载入口：汇总各模块并通过 contextBridge 暴露 window.api
+   │  ├─ window.ts                   # 窗口控制相关 API
+   │  ├─ system.ts                   # 原生主题同步、设备标识、平台信息
+   │  └─ tooltip.ts                  # Tooltip 显示 / 隐藏、内容下发、尺寸上报与相关类型
    └─ renderer/
-      ├─ index.html                  # 渲染进程 HTML：CSP、#root 挂载点
+      ├─ index.html                  # 主窗口 HTML：CSP、#root 挂载点
+      ├─ tooltip.html                # Tooltip 子窗口 HTML：CSP、#root 挂载点
       └─ src/
          ├─ main.tsx                 # React 入口：样式、主题初始化、挂载 App
+         ├─ tooltip.tsx              # Tooltip 子窗口入口：挂载 TooltipOverlay
          ├─ App.tsx                  # 根组件：会话恢复、主题监听、路由与标题栏
          ├─ router.tsx               # 路由表与登录守卫（RequireAuth / GuestOnly）
          ├─ vite-env.d.ts            # Vite 客户端类型引用
@@ -138,6 +147,8 @@ wechat-ui/
          ├─ components/
          │  ├─ TitleBar.tsx          # 自绘标题栏：拖拽区、主题切换、窗口按钮
          │  ├─ ThemeToggle.tsx       # 主题三态切换按钮
+         │  ├─ Tooltip.tsx           # 全局 Tooltip 控制器：监听 data-tooltip 悬停并通知主进程显示
+         │  ├─ TooltipOverlay.tsx    # Tooltip 子窗口内容渲染与尺寸上报
          │  ├─ AuthLayout.tsx        # 登录/注册页左右分栏布局与品牌区
          │  └─ FormField.tsx         # 通用输入框（标签、右侧插槽、统一交互样式）
          ├─ lib/
@@ -152,7 +163,17 @@ wechat-ui/
          │  ├─ auth.ts               # 认证状态：token 持久化、登录/注册/登出/恢复
          │  └─ theme.ts              # 主题状态：mode 持久化与切换
          └─ styles/
-            └─ index.css             # Tailwind 指令 + 微信风格日夜 CSS 变量 + 全局样式
+            ├─ index.css             # 引入 theme 变量 + Tailwind 指令 + 全局基础样式
+            └─ theme/                # 按用途拆分的微信风格日夜配色变量（每个文件含 :root / .dark 两套）
+               ├─ background.css     # 背景与面板
+               ├─ text.css           # 文字与图标
+               ├─ border.css         # 边框与分隔线
+               ├─ brand.css          # 品牌与状态色
+               ├─ active.css         # 激活 / 选中
+               ├─ interaction.css    # hover 等交互状态底色
+               ├─ chat.css           # 聊天气泡
+               ├─ scrollbar.css      # 滚动条滑块
+               └─ tooltip.css        # Tooltip 浮层
 ```
 
 `node_modules/`（依赖）、`out/`（构建产物）、`release/`（安装包）为生成目录，不在仓库中。
@@ -161,8 +182,8 @@ wechat-ui/
 
 ### 三进程模型
 
-- **主进程**（`src/main/index.ts`）：创建 1000×680 的无边框窗口，注册 IPC 处理器，处理窗口控制与外部链接，开发构建通过 `ELECTRON_RENDERER_URL` 加载，生产构建通过 `loadFile` 加载 `out/renderer/index.html`。
-- **预加载**（`src/preload/index.ts`）：在 `contextIsolation: true`、`nodeIntegration: false` 下，通过 `contextBridge` 暴露 `window.api`（`minimize`、`toggleMaximize`、`close`、`platform`）。
+- **主进程**（`src/main/`）：入口 `index.ts` 负责注册各模块 IPC 与生命周期；`window.ts` 创建按屏幕工作区比例计算初始尺寸的无边框主窗口并处理窗口控制，`tooltip.ts` 维护独立的透明 Tooltip 子窗口，`theme.ts`、`device.ts` 分别提供原生主题同步与设备标识。开发构建通过 `ELECTRON_RENDERER_URL` 加载，生产构建通过 `loadFile` 加载 `out/renderer/index.html`。
+- **预加载**（`src/preload/`）：在 `contextIsolation: true`、`nodeIntegration: false` 下，由 `index.ts` 汇总 `window.ts`、`system.ts`、`tooltip.ts` 的 API，通过 `contextBridge` 暴露为 `window.api`。
 - **渲染进程**（`src/renderer`）：React 应用，只通过 `window.api` 或 Axios 访问外部能力，不直接使用 Node API。
 
 ### 请求链路
@@ -180,7 +201,7 @@ wechat-ui/
 
 - 支持 `system` / `light` / `dark` 三种模式，持久化 key 为 `wechat.theme`。
 - `applyTheme` 在 `<html>` 上切换 `.dark` 类、设置 `data-weui-theme` 与 `color-scheme`；Tailwind 使用 `darkMode: 'class'`。
-- 所有颜色通过 `styles/index.css` 中的 `--wx-*` CSS 变量定义，日夜模式各一套。
+- 所有颜色通过 `styles/theme/` 下按用途拆分的 `--wx-*` CSS 变量定义，每个文件内日夜模式各一套；新增弹窗、下拉菜单等组件配色时新建对应文件并在 `styles/index.css` 顶部引入。
 
 ### 窗口与安全
 
