@@ -1,0 +1,12 @@
+/* 激活 / 选中：会话选中态、侧栏激活图标（取样自微信 4.2 客户端截图） */
+
+:root {
+  --wx-active: #15ac70;
+  --wx-sidebar-active: #00c375;
+}
+
+.dark {
+  --wx-active: #0da869;
+  /* 深色模式激活图标比品牌绿更深，取样自客户端 */
+  --wx-sidebar-active: #00a361;
+}

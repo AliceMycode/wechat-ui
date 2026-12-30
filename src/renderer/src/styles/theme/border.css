@@ -1,0 +1,11 @@
+/* 边框与分隔线：常规边框、列表 / 资料页分隔线 */
+
+:root {
+  --wx-border: rgba(0, 0, 0, 0.1);
+  --wx-list-divider: rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  --wx-border: rgba(255, 255, 255, 0.08);
+  --wx-list-divider: rgba(255, 255, 255, 0.05);
+}

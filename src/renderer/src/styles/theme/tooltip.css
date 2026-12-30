@@ -1,0 +1,15 @@
+/* Tooltip：全局提示浮层的背景、边框、文字与阴影 */
+
+:root {
+  --wx-tooltip-bg: #e6e6e8;
+  --wx-tooltip-border: #c5c5c5;
+  --wx-tooltip-text: #19191a;
+  --wx-tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.dark {
+  --wx-tooltip-bg: #3b3b3d;
+  --wx-tooltip-border: #424242;
+  --wx-tooltip-text: #e1e1e5;
+  --wx-tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}

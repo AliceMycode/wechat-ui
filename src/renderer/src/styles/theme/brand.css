@@ -1,0 +1,13 @@
+/* 品牌与状态色：微信品牌绿、悬停态、危险 / 错误色（深浅色取值一致，保留两套便于独立调整） */
+
+:root {
+  --wx-accent: #07c160;
+  --wx-accent-hover: #06ad56;
+  --wx-danger: #fa5151;
+}
+
+.dark {
+  --wx-accent: #07c160;
+  --wx-accent-hover: #06ad56;
+  --wx-danger: #fa5151;
+}

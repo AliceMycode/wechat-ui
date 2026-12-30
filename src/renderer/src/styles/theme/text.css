@@ -1,0 +1,19 @@
+/* 文字与图标：正文、次级 / 占位文字、图标色、侧栏文字、资料页标签（取样自微信 4.2 客户端） */
+
+:root {
+  --wx-text: #19191a;
+  --wx-text-secondary: #9f9fa6;
+  --wx-text-tertiary: #afafb6;
+  --wx-icon: rgba(0, 0, 0, 0.55);
+  --wx-sidebar-text: rgba(0, 0, 0, 0.55);
+  --wx-profile-label: #9f9fa6;
+}
+
+.dark {
+  --wx-text: #e1e1e5;
+  --wx-text-secondary: #7b7b80;
+  --wx-text-tertiary: #69696c;
+  --wx-icon: rgba(255, 255, 255, 0.5);
+  --wx-sidebar-text: rgba(255, 255, 255, 0.5);
+  --wx-profile-label: #acacb3;
+}

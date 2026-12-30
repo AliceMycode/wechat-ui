@@ -1,0 +1,9 @@
+/* 滚动条：悬浮滚动条滑块颜色 */
+
+:root {
+  --wx-scrollbar: rgba(0, 0, 0, 0.2);
+}
+
+.dark {
+  --wx-scrollbar: rgba(255, 255, 255, 0.2);
+}
