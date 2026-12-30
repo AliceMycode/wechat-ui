@@ -6,5 +6,5 @@
   "trailingComma": "none",
   "arrowParens": "always",
   "endOfLine": "crlf",
-  "plugins": ["./prettier-plugin-classnames-join.mjs"]
+  "plugins": ["./scripts/prettier-plugin-classnames-join.mjs"]
 }

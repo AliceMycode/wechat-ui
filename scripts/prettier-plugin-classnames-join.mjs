@@ -50,18 +50,18 @@ function parseTemplate(content) {
   while (i < content.length) {
     if (content[i] === '$' && content[i + 1] === '{') {
       let depth = 1
-      let quote = ''
+      let quoteChar = ''
       let j = i + 2
       while (j < content.length && depth > 0) {
         const char = content[j]
-        if (quote) {
+        if (quoteChar) {
           if (char === '\\') {
             j += 2
             continue
           }
-          if (char === quote) quote = ''
+          if (char === quoteChar) quoteChar = ''
         } else if (char === "'" || char === '"' || char === '`') {
-          quote = char
+          quoteChar = char
         } else if (char === '{') {
           depth += 1
         } else if (char === '}') {
@@ -85,7 +85,7 @@ function parseTemplate(content) {
 
 // 带插值的模板字符串 className={`...`}：同样按片段拆开
 function wrapTemplateClassNames(text) {
-  return text.replace(/(^|\s)className=\{`([^`]*)`\}/g, (match, lead, content) => {
+  return text.replace(/(^|\s)className={`([^`]*)`}/g, (match, lead, content) => {
     const parts = parseTemplate(content)
     if (!parts) return match
     const normalized = parts
@@ -129,7 +129,7 @@ export const parsers = {
 function isClassNameJoinArray(path) {
   const member = path.getParentNode()
   if (!member || member.type !== 'MemberExpression') return false
-  const property = member.property
+  const { property } = member
   const name = member.computed ? property && property.value : property && property.name
   if (name !== 'join') return false
   const call = path.getParentNode(1)

@@ -97,7 +97,6 @@ wechat-ui/
 ├─ .npmrc                            # Electron、electron-builder 二进制使用国内镜像
 ├─ .prettierrc.json                  # Prettier 规则（无分号、单引号、2 空格、100 列、CRLF）
 ├─ .prettierignore                   # Prettier 忽略清单（产物、锁文件等）
-├─ prettier-plugin-classnames-join.mjs # 本地 Prettier 插件：长 className 分段格式化
 ├─ eslint.config.mjs                 # ESLint 9 flat config，基于 eslint-config-ali
 ├─ stylelint.config.mjs              # Stylelint 配置，基于 stylelint-config-ali
 ├─ electron.vite.config.ts           # 三进程构建配置、@renderer 别名、开发代理
@@ -115,6 +114,9 @@ wechat-ui/
 ├─ dist.bat                          # 打 Windows 安装包
 ├─ lint.bat                          # ESLint + Stylelint
 ├─ format.bat                        # Prettier 格式化
+├─ scripts/
+│  ├─ generate-icon-types.mjs        # 扫描 assets/icons 生成 IconName 类型（dev 下自动监听刷新）
+│  └─ prettier-plugin-classnames-join.mjs # 本地 Prettier 插件：长 className 分段格式化
 ├─ docs/
 │  └─ tsconfig.md                    # tsconfig 各配置项详解
 └─ src/
@@ -190,7 +192,7 @@ wechat-ui/
 ## 代码规范
 
 - **EditorConfig / Prettier**：2 空格缩进、单引号、无分号、行宽 100、CRLF 行尾。
-- **长 className 格式化**：className 超过 60 字符时，自动拆成多个字符串并用 `[...].join(' ')` 组合，每段一行；不超过 60 字符保持单行。该规则由本地插件 `prettier-plugin-classnames-join.mjs` 实现，IDE 保存与 `format.bat` 都会生效。
+- **长 className 格式化**：className 超过 60 字符时，自动拆成多个字符串并用 `[...].join(' ')` 组合，每段一行；不超过 60 字符保持单行。该规则由本地插件 `scripts/prettier-plugin-classnames-join.mjs` 实现，IDE 保存与 `format.bat` 都会生效。
 - **ESLint**：基于 `eslint-config-ali`，启用 TypeScript 类型感知检查（`tsconfig.json` + `tsconfig.node.json`），并用 `eslint-config-prettier` 关闭与格式化冲突的规则。
 - **Stylelint**：基于 `stylelint-config-ali`，放行 Tailwind 的 `@tailwind`、`@apply` 等指令。
 

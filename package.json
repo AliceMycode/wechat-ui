@@ -10,9 +10,12 @@
     "node": ">=20.19.0"
   },
   "scripts": {
+    "icons": "node scripts/generate-icon-types.mjs",
+    "predev": "npm run icons",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
+    "pretypecheck": "npm run icons",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",

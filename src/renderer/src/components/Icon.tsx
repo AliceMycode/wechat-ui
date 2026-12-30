@@ -1,4 +1,7 @@
 import type { ComponentType, JSX, SVGProps } from 'react'
+import type { IconName } from './icon-names'
+
+export type { IconName }
 
 type SvgComponent = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -7,14 +10,12 @@ type SvgComponent = ComponentType<SVGProps<SVGSVGElement>>
 const ICONS = Object.fromEntries(
   Object.entries(
     import.meta.glob<SvgComponent>('../assets/icons/*.svg', {
-      eager: true,
-      query: '?react',
-      import: 'default'
+      eager: true, // 立即静态导入，直接返回对象，而不是返回 () => Promise 懒加载函数
+      query: '?react', // 给每个 svg 路径追加 ?react，交给 vite-plugin-svgr 转成 React 组件
+      import: 'default' // 取模块的默认导出，也就是组件本身
     })
   ).map(([path, Svg]) => [path.slice(path.lastIndexOf('/') + 1, -'.svg'.length), Svg])
 ) as Record<string, SvgComponent>
-
-export type IconName = string
 
 interface IconProps {
   name: IconName

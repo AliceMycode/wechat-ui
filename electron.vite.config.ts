@@ -1,8 +1,34 @@
 import { resolve } from 'path'
 import { defineConfig, externalizeDepsPlugin, loadEnv } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { normalizePath, type Plugin } from 'vite'
 
 import svgr from 'vite-plugin-svgr'
+import { generateIconTypes } from './scripts/generate-icon-types.mjs'
+
+// 图标目录（与 scripts/generate-icon-types.mjs 中的路径保持一致）
+const ICONS_DIR = normalizePath(resolve('src/renderer/src/assets/icons'))
+
+// 启动/构建时生成 IconName 类型；开发期监听图标目录，新增或删除 svg 时实时重新生成
+function iconTypesPlugin(): Plugin {
+  return {
+    name: 'icon-types-plugin',
+    buildStart() {
+      generateIconTypes()
+    },
+    configureServer(server) {
+      const regenerate = (file: string): void => {
+        const path = normalizePath(file)
+        if (path.startsWith(ICONS_DIR) && path.endsWith('.svg')) {
+          generateIconTypes()
+        }
+      }
+      server.watcher.add(ICONS_DIR)
+      server.watcher.on('add', regenerate)
+      server.watcher.on('unlink', regenerate)
+    }
+  }
+}
 
 // electron-vite 把工程拆成三个构建目标分别打包：
 //   main     → 主进程（Node 环境，src/main）
@@ -49,7 +75,7 @@ export default defineConfig(({ mode }) => {
       },
       // 启用 React 插件（@vitejs/plugin-react），提供 JSX 转换、Fast Refresh（热更新）等
       // svgr 让 `*.svg?react` 在构建期转成 React 组件，图标源文件保持为标准 .svg
-      plugins: [react(), svgr()]
+      plugins: [react(), svgr(), iconTypesPlugin()]
       // build: { target: 'chrome126' },   // 生产构建（Rollup+esbuild）
       // esbuild: { target: 'esnext' }     // 开发期即时转译
     }
