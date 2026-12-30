@@ -50,7 +50,7 @@ export default function ContactList({
         <div className="flex justify-center pb-1 pt-1">
           <button
             type="button"
-            title="通讯录管理"
+            data-tooltip="通讯录管理"
             aria-label="通讯录管理"
             onClick={onOpenRequests}
             className={[

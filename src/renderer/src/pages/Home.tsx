@@ -62,7 +62,7 @@ function SidebarIconButton({ label, children }: SidebarIconButtonProps): JSX.Ele
   return (
     <button
       type="button"
-      title={label}
+      data-tooltip={label}
       aria-label={label}
       className={[
         'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
@@ -213,7 +213,8 @@ export default function Home(): JSX.Element {
         className={['flex w-[60px] flex-col items-center gap-2', 'pt-1 pb-4'].join(' ')}
       >
         <div
-          title={nickname}
+          data-tooltip={nickname}
+          style={noDragStyle}
           className={[
             'mb-2 flex h-9 w-9 items-center justify-center rounded-lg',
             'bg-[var(--wx-accent)] text-sm font-medium text-white'
@@ -228,7 +229,7 @@ export default function Home(): JSX.Element {
             <button
               key={item.id}
               type="button"
-              title={item.label}
+              data-tooltip={item.label}
               style={noDragStyle}
               aria-label={item.label}
               aria-pressed={item.activeIcon ? isActive : undefined}
@@ -273,7 +274,7 @@ export default function Home(): JSX.Element {
         })}
         <button
           type="button"
-          title="退出登录"
+          data-tooltip="退出登录"
           aria-label="退出登录"
           style={noDragStyle}
           onClick={() => void logout()}
@@ -380,7 +381,7 @@ export default function Home(): JSX.Element {
                 >
                   <button
                     type="button"
-                    title="智能体"
+                    data-tooltip="智能体"
                     aria-label="智能体"
                     className={[
                       'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
@@ -409,7 +410,7 @@ export default function Home(): JSX.Element {
                 >
                   <button
                     type="button"
-                    title="智能体"
+                    data-tooltip="智能体"
                     aria-label="智能体"
                     className={[
                       'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',

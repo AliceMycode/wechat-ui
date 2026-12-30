@@ -27,7 +27,7 @@ export default function ThemeToggle(): JSX.Element {
   return (
     <button
       type="button"
-      title={`主题：${LABELS[mode]}，点击切换`}
+      data-tooltip={`主题：${LABELS[mode]}，点击切换`}
       aria-label={`主题：${LABELS[mode]}，点击切换`}
       onClick={() => setMode(next)}
       className={[

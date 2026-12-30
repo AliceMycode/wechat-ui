@@ -24,7 +24,7 @@ function HeaderButton({ label, children }: HeaderButtonProps): JSX.Element {
   return (
     <button
       type="button"
-      title={label}
+      data-tooltip={label}
       aria-label={label}
       className={[
         'flex h-8 w-8 items-center justify-center rounded-md',

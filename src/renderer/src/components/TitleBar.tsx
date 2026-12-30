@@ -16,7 +16,7 @@ function WindowButton({ label, onClick, danger, children }: WindowButtonProps): 
   return (
     <button
       type="button"
-      title={label}
+      data-tooltip={label}
       aria-label={label}
       onClick={onClick}
       style={noDragStyle}
@@ -54,7 +54,9 @@ export default function TitleBar(): JSX.Element {
         <div style={noDragStyle} className="flex items-center">
           <button
             type="button"
-            title={maximized ? '最大化状态下不可置顶' : alwaysOnTop ? '取消置顶' : '置顶窗口'}
+            data-tooltip={
+              maximized ? '最大化状态下不可置顶' : alwaysOnTop ? '取消置顶' : '置顶窗口'
+            }
             aria-label={maximized ? '最大化状态下不可置顶' : alwaysOnTop ? '取消置顶' : '置顶窗口'}
             aria-pressed={alwaysOnTop}
             disabled={maximized}

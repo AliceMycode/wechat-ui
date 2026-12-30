@@ -48,7 +48,7 @@ function ActionButton({ label, onClick, children }: ActionButtonProps): JSX.Elem
   return (
     <button
       type="button"
-      title={label}
+      data-tooltip={label}
       onClick={onClick}
       className={[
         'flex w-14 flex-col items-center gap-2 text-[var(--wx-profile-label)]',
@@ -92,7 +92,7 @@ export default function ContactProfile({ userId, onOpenChat }: ContactProfilePro
                 </h2>
                 <button
                   type="button"
-                  title="更多"
+                  data-tooltip="更多"
                   aria-label="更多"
                   className={[
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded',
