@@ -5,6 +5,9 @@
   --wx-bubble-self-text: #161616;
   --wx-bubble-other: #eeeef0;
   --wx-bubble-other-text: #19191a;
+  --wx-jump-latest-bg: #fafafa;
+  --wx-jump-latest-border: #e4e4e4;
+  --wx-jump-latest-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .dark {
@@ -12,4 +15,7 @@
   --wx-bubble-self-text: #161616;
   --wx-bubble-other: #2f2f30;
   --wx-bubble-other-text: #e1e1e5;
+  --wx-jump-latest-bg: #1e1e1f;
+  --wx-jump-latest-border: #222223;
+  --wx-jump-latest-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }

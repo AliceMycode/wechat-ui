@@ -7,6 +7,7 @@ export type IconName =
     | 'chat-active'
     | 'chat-history'
     | 'chat-info'
+    | 'chevron-double-up'
     | 'chevron-right'
     | 'close'
     | 'contacts'

@@ -14,6 +14,12 @@ interface ChatUser {
   nickname: string
 }
 
+/** 单个会话的滚动状态：位置、是否贴底 */
+export interface ConversationScrollState {
+  scrollTop: number
+  stick: boolean
+}
+
 interface ChatState {
   ready: boolean
   currentUserId: string | null
@@ -22,12 +28,15 @@ interface ChatState {
   activeId: string | null
   /** 按会话分组的内存消息；未打开的会话不预加载 */
   messages: Record<string, ChatMessage[]>
+  /** 按会话保存的滚动状态，仅内存保存 */
+  scrollStates: Record<string, ConversationScrollState>
   friends: Friend[]
   requests: FriendRequest[]
   init: (user: ChatUser) => Promise<void>
   reset: () => void
   setActive: (id: string) => Promise<void>
   setDraft: (id: string, draft: string) => void
+  setScrollState: (id: string, scrollState: ConversationScrollState) => void
   sendText: (text: string) => Promise<void>
   sendFiles: (files: File[]) => Promise<void>
   handleRequest: (id: string, accept: boolean) => Promise<void>
@@ -141,6 +150,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
     conversations: [],
     activeId: null,
     messages: {},
+    scrollStates: {},
     friends: [],
     requests: [],
 
@@ -161,7 +171,8 @@ export const useChatStore = create<ChatState>()((set, get) => {
         friends: snapshot.friends,
         requests: snapshot.requests,
         activeId: null,
-        messages: {}
+        messages: {},
+        scrollStates: {}
       })
     },
 
@@ -177,6 +188,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
         conversations: [],
         activeId: null,
         messages: {},
+        scrollStates: {},
         friends: [],
         requests: []
       })
@@ -209,6 +221,12 @@ export const useChatStore = create<ChatState>()((set, get) => {
       set((state) => ({
         conversations: state.conversations.map((conversation) =>
           conversation.id === id ? { ...conversation, draft } : conversation)
+      }))
+    },
+
+    setScrollState(id, scrollState) {
+      set((state) => ({
+        scrollStates: { ...state.scrollStates, [id]: scrollState }
       }))
     },
 

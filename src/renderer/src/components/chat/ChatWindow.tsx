@@ -1,4 +1,5 @@
-import { Fragment, type JSX, useEffect, useRef, useState } from 'react'
+import { Fragment, type JSX, useState } from 'react'
+import { useChatScroll } from '../../hooks/useChatScroll'
 import { formatMessageTime, shouldShowTimeLabel } from '../../lib/time'
 import { useChatStore } from '../../stores/chat'
 import Icon from '../Icon'
@@ -40,47 +41,18 @@ export default function ChatWindow(): JSX.Element {
   const activeId = useChatStore((state) => state.activeId)
   const conversations = useChatStore((state) => state.conversations)
   const messagesByConversation = useChatStore((state) => state.messages)
-  const listRef = useRef<HTMLDivElement>(null)
-  const stickToBottomRef = useRef(true)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
   const conversation = conversations.find((item) => item.id === activeId) ?? null
   const messages = activeId ? messagesByConversation[activeId] : undefined
   const messageCount = messages?.length ?? 0
   const loading = Boolean(activeId) && messages === undefined
-
-  // 新消息到达时，如果用户本来就停在底部，就自动滚到底
-  useEffect(() => {
-    const element = listRef.current
-    if (!element || !stickToBottomRef.current) return
-    element.scrollTop = element.scrollHeight
-  }, [activeId, messageCount])
-
-  // 聊天记录区高度变化（上下拖拽输入框、缩放窗口）时：原本停在底部就贴底；
-  // 浏览历史时按高度变化量反向调整 scrollTop，让可视区底部内容跟随输入框顶边移动（被挤压时整体上移）
-  useEffect(() => {
-    const element = listRef.current
-    if (!element) return
-    let lastHeight = element.clientHeight
-    const observer = new ResizeObserver(() => {
-      const nextHeight = element.clientHeight
-      const heightDelta = nextHeight - lastHeight
-      lastHeight = nextHeight
-      if (stickToBottomRef.current) {
-        element.scrollTop = element.scrollHeight
-      } else if (heightDelta !== 0) {
-        element.scrollTop = Math.max(0, element.scrollTop - heightDelta)
-      }
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [conversation?.id])
-
-  const onScroll = (): void => {
-    const element = listRef.current
-    if (!element) return
-    stickToBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
-  }
+  const loaded = Boolean(activeId) && messages !== undefined
+  const { listRef, onScroll, showJumpToLatest, jumpToLatest } = useChatScroll({
+    activeId,
+    loaded,
+    messageCount
+  })
 
   if (!conversation) {
     return <LogoPlaceholder />
@@ -107,41 +79,55 @@ export default function ChatWindow(): JSX.Element {
         </div>
       </header>
 
-      <div
-        ref={listRef}
-        onScroll={onScroll}
-        className="wx-scroll min-h-0 flex-1 overflow-y-auto px-5"
-      >
-        {/* 上下内边距放在内层，窗口很矮时消息区可收缩到 0，不挤压输入框 */}
-        <div className="py-3">
-          {loading && (
-            <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
-              正在加载消息…
-            </div>
-          )}
+      <div className="relative min-h-0 flex-1">
+        <div ref={listRef} onScroll={onScroll} className="wx-scroll h-full overflow-y-auto px-5">
+          {/* 上下内边距放在内层，窗口很矮时消息区可收缩到 0，不挤压输入框 */}
+          <div className="py-3">
+            {loading && (
+              <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
+                正在加载消息…
+              </div>
+            )}
 
-          {!loading && messages && messages.length === 0 && (
-            <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
-              还没有消息，发一条打个招呼吧
-            </div>
-          )}
+            {!loading && messages && messages.length === 0 && (
+              <div className="py-10 text-center text-xs text-[var(--wx-text-secondary)]">
+                还没有消息，发一条打个招呼吧
+              </div>
+            )}
 
-          {messages?.map((message, index) => {
-            const previous = index > 0 ? messages[index - 1] : null
-            return (
-              <Fragment key={message.id}>
-                {shouldShowTimeLabel(previous?.createdAt ?? null, message.createdAt) && (
-                  <div className="my-3 text-center text-xs text-[var(--wx-text-secondary)]">
-                    {formatMessageTime(message.createdAt)}
+            {messages?.map((message, index) => {
+              const previous = index > 0 ? messages[index - 1] : null
+              return (
+                <Fragment key={message.id}>
+                  {shouldShowTimeLabel(previous?.createdAt ?? null, message.createdAt) && (
+                    <div className="my-3 text-center text-xs text-[var(--wx-text-secondary)]">
+                      {formatMessageTime(message.createdAt)}
+                    </div>
+                  )}
+                  <div className="mb-3">
+                    <MessageBubble message={message} onPreviewImage={(url) => setPreviewUrl(url)} />
                   </div>
-                )}
-                <div className="mb-3">
-                  <MessageBubble message={message} onPreviewImage={(url) => setPreviewUrl(url)} />
-                </div>
-              </Fragment>
-            )
-          })}
+                </Fragment>
+              )
+            })}
+          </div>
         </div>
+
+        {showJumpToLatest && (
+          <button
+            type="button"
+            onClick={jumpToLatest}
+            className={[
+              'absolute bottom-4 right-5 flex items-center gap-1 rounded-full px-2 py-1.5 text-xs',
+              'border border-[var(--wx-jump-latest-border)] bg-[var(--wx-jump-latest-bg)]',
+              'text-[var(--wx-active)] shadow-[var(--wx-jump-latest-shadow)]',
+              'transition-colors'
+            ].join(' ')}
+          >
+            <Icon name="chevron-double-up" size={17} className="rotate-180" />
+            跳转到最新位置
+          </button>
+        )}
       </div>
 
       <MessageInput />

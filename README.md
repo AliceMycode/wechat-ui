@@ -151,6 +151,8 @@ wechat-ui/
          │  ├─ TooltipOverlay.tsx    # Tooltip 子窗口内容渲染与尺寸上报
          │  ├─ AuthLayout.tsx        # 登录/注册页左右分栏布局与品牌区
          │  └─ FormField.tsx         # 通用输入框（标签、右侧插槽、统一交互样式）
+         ├─ hooks/
+         │  └─ useChatScroll.ts      # 聊天滚动：按会话恢复位置、贴底跟随、跳转按钮显隐
          ├─ lib/
          │  ├─ device.ts             # 生成并持久化设备 ID
          │  ├─ theme.ts              # 主题解析与应用（dark class / data 属性 / colorScheme）
